@@ -21,5 +21,5 @@ app.use(errorHandler);
 
 app.listen(3000, async function () {
   console.log("app started at port : ", PORT);
-  // await connectDB(MONGO_URL);
+  await connectDB(MONGO_URL);
 });
