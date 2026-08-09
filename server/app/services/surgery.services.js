@@ -1,5 +1,6 @@
 const SurgeryRecord = require("../models/surgeryRecord.model");
 const {
+  INDIA_TIMEZONE,
   parseFinancialYear,
   formatMonthKey,
   getMonthLabel,
@@ -30,8 +31,11 @@ async function getFinancialYearStats(financialYear) {
       {
         $group: {
           _id: {
-            year: { $year: "$surgeryDate" },
-            month: { $month: "$surgeryDate" },
+            $dateToString: {
+              format: "%Y-%m",
+              date: "$surgeryDate",
+              timezone: INDIA_TIMEZONE,
+            },
           },
           thr: {
             $sum: { $cond: [{ $eq: ["$surgeryType", "THR"] }, 1, 0] },
@@ -41,7 +45,7 @@ async function getFinancialYearStats(financialYear) {
           },
         },
       },
-      { $sort: { "_id.year": 1, "_id.month": 1 } },
+      { $sort: { _id: 1 } },
     ]),
 
     SurgeryRecord.aggregate([
@@ -63,12 +67,7 @@ async function getFinancialYearStats(financialYear) {
     ]),
   ]);
 
-  const monthlyMap = new Map(
-    monthlyAgg.map((row) => {
-      const date = new Date(row._id.year, row._id.month - 1, 1);
-      return [formatMonthKey(date), row];
-    }),
-  );
+  const monthlyMap = new Map(monthlyAgg.map((row) => [row._id, row]));
 
   const monthlyStats = buildMonthRange(fyStart, fyEnd).map((monthDate) => {
     const key = formatMonthKey(monthDate);

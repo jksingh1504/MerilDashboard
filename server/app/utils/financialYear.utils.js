@@ -1,3 +1,5 @@
+const INDIA_TIMEZONE = "Asia/Kolkata";
+
 function parseFinancialYear(fy) {
   const match = String(fy).trim().match(/^FY(\d{2})-(\d{2})$/i);
   if (!match) {
@@ -68,6 +70,7 @@ function formatDateLocal(date) {
 }
 
 module.exports = {
+  INDIA_TIMEZONE,
   parseFinancialYear,
   formatMonthKey,
   getMonthLabel,
