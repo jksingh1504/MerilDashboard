@@ -4,6 +4,7 @@ const {
   formatMonthKey,
   getMonthLabel,
   buildMonthRange,
+  formatDateLocal,
 } = require("../utils/financialYear.utils");
 
 async function getFinancialYearStats(financialYear) {
@@ -105,8 +106,8 @@ async function getFinancialYearStats(financialYear) {
   return {
     financialYear,
     period: {
-      from: fyStart.toISOString().slice(0, 10),
-      to: fyEnd.toISOString().slice(0, 10),
+      from: formatDateLocal(fyStart),
+      to: formatDateLocal(fyEnd),
     },
     monthlyStats,
     doctorStats,
