@@ -8,6 +8,7 @@ export function makeStore() {
     middleware: (getDefaultMiddleware) =>
       getDefaultMiddleware({
         serializableCheck: false,
+        immutableCheck: { warnAfter: 128 },
       }),
   });
 }

@@ -24,8 +24,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
       style={{ colorScheme: "light" }}
+      suppressHydrationWarning
     >
-      <body className="min-h-full flex flex-col bg-slate-100 text-slate-900">
+      <body
+        className="min-h-full flex flex-col bg-slate-100 text-slate-900"
+        suppressHydrationWarning
+      >
         <StoreProvider>{children}</StoreProvider>
       </body>
     </html>
