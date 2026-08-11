@@ -14,6 +14,16 @@ function errorHandler(err, req, res, next) {
       return res
         .status(400)
         .json({ success: false, message: errorMessages.INVALID_PAYLOAD });
+
+    case err.name === "AppError":
+      return res
+        .status(err.statusCode)
+        .json({ success: false, message: err.message });
+
+    case err.name === "CastError":
+      return res
+        .status(400)
+        .json({ success: false, message: errorMessages.INVALID_USER_ID });
     default:
       return res
         .status(500)
