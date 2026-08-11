@@ -12,5 +12,7 @@ export const API_ROUTES = {
   surgery: {
     financialYear: (financialYear: string) =>
       `${API_PREFIX}/surgery/financial-year/${encodeURIComponent(financialYear)}`,
+    managerSales: (financialYear: string) =>
+      `${API_PREFIX}/surgery/manager-sales/${encodeURIComponent(financialYear)}`,
   },
 } as const;

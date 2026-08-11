@@ -4,6 +4,7 @@
   "navSurgeries": "mdi:medical-bag",
   "navDoctors": "mdi:doctor",
   "navReports": "mdi:file-chart-outline",
+  "navHeatmap": "mdi:map-legend",
   "statTotalSales": "mdi:chart-line",
   "statThr": "mdi:bone",
   "statTkr": "mdi:human-male",

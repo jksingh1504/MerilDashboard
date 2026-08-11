@@ -17,6 +17,7 @@ async function getFinancialYearStats(financialYear) {
       period: { from: null, to: null },
       monthlyStats: [],
       doctorStats: [],
+      areaStats: [],
       summary: { totalThr: 0, totalTkr: 0, totalSales: 0 },
     };
   }
@@ -25,7 +26,7 @@ async function getFinancialYearStats(financialYear) {
     surgeryDate: { $gte: fyStart, $lte: fyEnd },
   };
 
-  const [monthlyAgg, doctorAgg] = await Promise.all([
+  const [monthlyAgg, doctorAgg, areaAgg] = await Promise.all([
     SurgeryRecord.aggregate([
       { $match: matchStage },
       {
@@ -65,6 +66,24 @@ async function getFinancialYearStats(financialYear) {
       { $match: { _id: { $ne: "" } } },
       { $sort: { totalSurgeries: -1 } },
     ]),
+
+    SurgeryRecord.aggregate([
+      { $match: matchStage },
+      {
+        $group: {
+          _id: "$area",
+          thr: {
+            $sum: { $cond: [{ $eq: ["$surgeryType", "THR"] }, 1, 0] },
+          },
+          tkr: {
+            $sum: { $cond: [{ $eq: ["$surgeryType", "TKR"] }, 1, 0] },
+          },
+          totalSales: { $sum: 1 },
+        },
+      },
+      { $match: { _id: { $ne: "" } } },
+      { $sort: { totalSales: -1 } },
+    ]),
   ]);
 
   const monthlyMap = new Map(monthlyAgg.map((row) => [row._id, row]));
@@ -92,6 +111,13 @@ async function getFinancialYearStats(financialYear) {
     totalSurgeries: row.totalSurgeries,
   }));
 
+  const areaStats = areaAgg.map((row) => ({
+    area: row._id,
+    thr: row.thr,
+    tkr: row.tkr,
+    totalSales: row.totalSales,
+  }));
+
   const summary = monthlyStats.reduce(
     (acc, item) => {
       acc.totalThr += item.thr;
@@ -110,8 +136,93 @@ async function getFinancialYearStats(financialYear) {
     },
     monthlyStats,
     doctorStats,
+    areaStats,
     summary,
   };
 }
 
-module.exports = { getFinancialYearStatsService: getFinancialYearStats };
+async function getManagerSalesStats(financialYear) {
+  const { fyStart, fyEnd, isEmpty } = parseFinancialYear(financialYear);
+
+  if (isEmpty) {
+    return {
+      financialYear,
+      period: { from: null, to: null },
+      managerStats: [],
+    };
+  }
+
+  const matchStage = {
+    surgeryDate: { $gte: fyStart, $lte: fyEnd },
+    manager: { $nin: ["", null] },
+  };
+
+  const managerAreaAgg = await SurgeryRecord.aggregate([
+    { $match: matchStage },
+    {
+      $group: {
+        _id: { manager: "$manager", area: "$area" },
+        thr: {
+          $sum: { $cond: [{ $eq: ["$surgeryType", "THR"] }, 1, 0] },
+        },
+        tkr: {
+          $sum: { $cond: [{ $eq: ["$surgeryType", "TKR"] }, 1, 0] },
+        },
+        totalSales: { $sum: 1 },
+      },
+    },
+    { $match: { "_id.area": { $ne: "" } } },
+    { $sort: { totalSales: -1 } },
+  ]);
+
+  const managerMap = new Map();
+
+  for (const row of managerAreaAgg) {
+    const managerName = row._id.manager;
+    const areaStat = {
+      area: row._id.area,
+      thr: row.thr,
+      tkr: row.tkr,
+      totalSales: row.totalSales,
+    };
+
+    const existing = managerMap.get(managerName);
+    if (existing) {
+      existing.areaStats.push(areaStat);
+      existing.thr += row.thr;
+      existing.tkr += row.tkr;
+      existing.totalSales += row.totalSales;
+      continue;
+    }
+
+    managerMap.set(managerName, {
+      managerName,
+      thr: row.thr,
+      tkr: row.tkr,
+      totalSales: row.totalSales,
+      areaStats: [areaStat],
+    });
+  }
+
+  const managerStats = Array.from(managerMap.values()).sort(
+    (a, b) => b.totalSales - a.totalSales,
+  );
+
+  for (const manager of managerStats) {
+    manager.areaStats.sort((a, b) => b.totalSales - a.totalSales);
+  }
+
+  return {
+    financialYear,
+    period: {
+      from: formatDateLocal(fyStart),
+      to: formatDateLocal(fyEnd),
+    },
+    managerStats,
+  };
+}
+
+module.exports = {
+  getFinancialYearStatsService: getFinancialYearStats,
+  getManagerSalesStatsService: getManagerSalesStats,
+};

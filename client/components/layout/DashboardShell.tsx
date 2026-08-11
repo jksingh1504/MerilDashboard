@@ -1,20 +1,33 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { AppIcon } from "@/components/AppIcon";
 import { FinancialYearSelect } from "@/components/layout/FinancialYearSelect";
 import { UserProfileLoader } from "@/components/layout/UserProfileLoader";
 import { UserProfileMenu } from "@/components/layout/UserProfileMenu";
 
 const navItems = [
-  { label: "Dashboard", icon: "navDashboard" as const, active: true },
-  { label: "Surgeries", icon: "navSurgeries" as const, active: false },
-  { label: "Doctors", icon: "navDoctors" as const, active: false },
-  { label: "Reports", icon: "navReports" as const, active: false },
+  { label: "Dashboard", href: "/", icon: "navDashboard" as const },
+  { label: "Sales Heatmap", href: "/heatmap", icon: "navHeatmap" as const },
+  { label: "Surgeries", href: "#", icon: "navSurgeries" as const },
+  { label: "Doctors", href: "#", icon: "navDoctors" as const },
+  { label: "Reports", href: "#", icon: "navReports" as const },
 ];
 
 type DashboardShellProps = {
   children: React.ReactNode;
+  title?: string;
+  subtitle?: string;
 };
 
-export function DashboardShell({ children }: DashboardShellProps) {
+export function DashboardShell({
+  children,
+  title = "Surgery Dashboard",
+  subtitle = "Financial year overview with monthly sales and records",
+}: DashboardShellProps) {
+  const pathname = usePathname();
+
   return (
     <div className="min-h-screen bg-slate-100 text-slate-900">
       <UserProfileLoader />
@@ -31,20 +44,42 @@ export function DashboardShell({ children }: DashboardShellProps) {
           </div>
 
           <nav className="space-y-1">
-            {navItems.map((item) => (
-              <button
-                key={item.label}
-                type="button"
-                className={
-                  item.active
-                    ? "flex w-full items-center gap-3 rounded-xl bg-indigo-50 px-3 py-2.5 text-sm font-medium text-indigo-700"
-                    : "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-50"
-                }
-              >
-                <AppIcon name={item.icon} width={20} height={20} />
-                {item.label}
-              </button>
-            ))}
+            {navItems.map((item) => {
+              const isActive =
+                item.href !== "#" &&
+                (item.href === "/"
+                  ? pathname === "/"
+                  : pathname.startsWith(item.href));
+
+              if (item.href === "#") {
+                return (
+                  <button
+                    key={item.label}
+                    type="button"
+                    disabled
+                    className="flex w-full cursor-not-allowed items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-400"
+                  >
+                    <AppIcon name={item.icon} width={20} height={20} />
+                    {item.label}
+                  </button>
+                );
+              }
+
+              return (
+                <Link
+                  key={item.label}
+                  href={item.href}
+                  className={
+                    isActive
+                      ? "flex w-full items-center gap-3 rounded-xl bg-indigo-50 px-3 py-2.5 text-sm font-medium text-indigo-700"
+                      : "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-50"
+                  }
+                >
+                  <AppIcon name={item.icon} width={20} height={20} />
+                  {item.label}
+                </Link>
+              );
+            })}
           </nav>
         </aside>
 
@@ -53,11 +88,9 @@ export function DashboardShell({ children }: DashboardShellProps) {
             <div className="flex items-center justify-between gap-4">
               <div>
                 <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-                  Surgery Dashboard
+                  {title}
                 </h1>
-                <p className="text-sm text-slate-500">
-                  Financial year overview with monthly sales and records
-                </p>
+                <p className="text-sm text-slate-500">{subtitle}</p>
               </div>
               <div className="flex items-center gap-3">
                 <FinancialYearSelect />

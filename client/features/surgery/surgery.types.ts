@@ -13,6 +13,35 @@ export type DoctorStat = {
   totalSurgeries: number;
 };
 
+export type AreaStat = {
+  area: string;
+  thr: number;
+  tkr: number;
+  totalSales: number;
+};
+
+export type ManagerStat = {
+  managerName: string;
+  thr: number;
+  tkr: number;
+  totalSales: number;
+  areaStats: AreaStat[];
+};
+
+export type ManagerSalesStats = {
+  success: boolean;
+  financialYear: string;
+  period: {
+    from: string | null;
+    to: string | null;
+  };
+  managerStats: ManagerStat[];
+};
+
+export type FetchManagerSalesStatsArgs = {
+  financialYear: string;
+};
+
 export type FinancialYearStats = {
   success: boolean;
   financialYear: string;
@@ -22,6 +51,7 @@ export type FinancialYearStats = {
   };
   monthlyStats: MonthlyStat[];
   doctorStats: DoctorStat[];
+  areaStats: AreaStat[];
   summary: {
     totalThr: number;
     totalTkr: number;

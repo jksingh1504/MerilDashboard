@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { AppIcon } from "@/components/AppIcon";
 import {
   fetchFinancialYearStats,
+  fetchManagerSalesStats,
   setSelectedFinancialYear,
 } from "@/features/surgery/surgerySlice";
 import { getFinancialYearOptions } from "@/lib/financial-year";
@@ -19,6 +20,9 @@ export function FinancialYearSelect() {
   useEffect(() => {
     dispatch(
       fetchFinancialYearStats({ financialYear: selectedFinancialYear }),
+    );
+    dispatch(
+      fetchManagerSalesStats({ financialYear: selectedFinancialYear }),
     );
   }, [dispatch, selectedFinancialYear]);
 
