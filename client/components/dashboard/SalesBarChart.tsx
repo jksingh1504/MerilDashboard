@@ -1,9 +1,11 @@
 "use client";
 
+import { useMemo, useState } from "react";
 import {
   Bar,
   BarChart,
   CartesianGrid,
+  LabelList,
   Legend,
   ResponsiveContainer,
   Tooltip,
@@ -11,73 +13,194 @@ import {
   YAxis,
 } from "recharts";
 import { AppIcon } from "@/components/AppIcon";
-import type { MonthlySalesPoint } from "@/lib/sample-data";
+import { cn } from "@/lib/utils";
 
-type SalesBarChartProps = {
-  data: MonthlySalesPoint[];
+type ChartPoint = {
+  month: string;
+  thr: number;
+  tkr: number;
 };
 
-export function SalesBarChart({ data }: SalesBarChartProps) {
+type ChartView = "split" | "total";
+
+const barLabelStyle = {
+  fill: "#475569",
+  fontSize: 12,
+  fontWeight: 600,
+};
+
+type SalesBarChartProps = {
+  data: ChartPoint[];
+  financialYear: string;
+  periodLabel: string;
+};
+
+export function SalesBarChart({
+  data,
+  financialYear,
+  periodLabel,
+}: SalesBarChartProps) {
+  const [chartView, setChartView] = useState<ChartView>("split");
+
+  const chartData = useMemo(
+    () =>
+      chartView === "total"
+        ? data.map((item) => ({
+            month: item.month,
+            totalSales: item.thr + item.tkr,
+          }))
+        : data,
+    [chartView, data],
+  );
+
   return (
     <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-      <div className="mb-6 flex items-center gap-3">
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-100 text-indigo-600">
-          <AppIcon name="chartMonthly" width={22} height={22} />
+      <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-100 text-indigo-600">
+            <AppIcon name="chartMonthly" width={22} height={22} />
+          </div>
+          <div>
+            <h2 className="text-lg font-semibold text-slate-900">
+              Monthly Surgery Sales
+            </h2>
+            <p className="text-sm text-slate-500">
+              {chartView === "split"
+                ? `THR and TKR counts by month (${financialYear}) · ${periodLabel}`
+                : `Total sales by month (${financialYear}) · ${periodLabel}`}
+            </p>
+          </div>
         </div>
-        <div>
-          <h2 className="text-lg font-semibold text-slate-900">
-            Monthly Surgery Sales
-          </h2>
-          <p className="text-sm text-slate-500">
-            THR and TKR counts by month (FY26-27 sample)
-          </p>
+
+        <div className="inline-flex rounded-2xl border border-slate-200 bg-slate-50 p-1.5">
+          <ToggleButton
+            active={chartView === "split"}
+            onClick={() => setChartView("split")}
+            label="THR / TKR"
+          />
+          <ToggleButton
+            active={chartView === "total"}
+            onClick={() => setChartView("total")}
+            label="Total Sales"
+          />
         </div>
       </div>
 
       <div className="h-80 w-full">
-        <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={data} barGap={8} barCategoryGap="20%">
-            <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
-            <XAxis
-              dataKey="month"
-              axisLine={false}
-              tickLine={false}
-              tick={{ fill: "#64748b", fontSize: 12 }}
-            />
-            <YAxis
-              axisLine={false}
-              tickLine={false}
-              tick={{ fill: "#64748b", fontSize: 12 }}
-            />
-            <Tooltip
-              cursor={{ fill: "#f8fafc" }}
-              contentStyle={{
-                borderRadius: "12px",
-                border: "1px solid #e2e8f0",
-                boxShadow: "0 8px 24px rgba(15, 23, 42, 0.08)",
-              }}
-            />
-            <Legend
-              iconType="circle"
-              wrapperStyle={{ paddingTop: "12px", fontSize: "13px" }}
-            />
-            <Bar
-              dataKey="thr"
-              name="THR"
-              fill="#8b5cf6"
-              radius={[8, 8, 0, 0]}
-              maxBarSize={48}
-            />
-            <Bar
-              dataKey="tkr"
-              name="TKR"
-              fill="#0ea5e9"
-              radius={[8, 8, 0, 0]}
-              maxBarSize={48}
-            />
-          </BarChart>
-        </ResponsiveContainer>
+        {data.length === 0 ? (
+          <div className="flex h-full items-center justify-center text-sm text-slate-500">
+            No monthly data available for this financial year.
+          </div>
+        ) : (
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart
+              data={chartData}
+              barGap={8}
+              barCategoryGap="20%"
+              margin={{ top: 24, right: 8, left: 0, bottom: 0 }}
+            >
+              <CartesianGrid
+                strokeDasharray="3 3"
+                stroke="#e2e8f0"
+                vertical={false}
+              />
+              <XAxis
+                dataKey="month"
+                axisLine={false}
+                tickLine={false}
+                tick={{ fill: "#64748b", fontSize: 12 }}
+              />
+              <YAxis
+                axisLine={false}
+                tickLine={false}
+                tick={{ fill: "#64748b", fontSize: 12 }}
+              />
+              <Tooltip
+                cursor={{ fill: "#f8fafc" }}
+                contentStyle={{
+                  borderRadius: "12px",
+                  border: "1px solid #e2e8f0",
+                  boxShadow: "0 8px 24px rgba(15, 23, 42, 0.08)",
+                }}
+              />
+              <Legend
+                iconType="circle"
+                wrapperStyle={{ paddingTop: "12px", fontSize: "13px" }}
+              />
+              {chartView === "split" ? (
+                <>
+                  <Bar
+                    dataKey="thr"
+                    name="THR"
+                    fill="#a855f7"
+                    radius={[8, 8, 0, 0]}
+                    maxBarSize={48}
+                  >
+                    <LabelList
+                      dataKey="thr"
+                      position="top"
+                      offset={8}
+                      style={barLabelStyle}
+                    />
+                  </Bar>
+                  <Bar
+                    dataKey="tkr"
+                    name="TKR"
+                    fill="#f87171"
+                    radius={[8, 8, 0, 0]}
+                    maxBarSize={48}
+                  >
+                    <LabelList
+                      dataKey="tkr"
+                      position="top"
+                      offset={8}
+                      style={barLabelStyle}
+                    />
+                  </Bar>
+                </>
+              ) : (
+                <Bar
+                  dataKey="totalSales"
+                  name="Total Sales"
+                  fill="#3b82f6"
+                  radius={[8, 8, 0, 0]}
+                  maxBarSize={56}
+                >
+                  <LabelList
+                    dataKey="totalSales"
+                    position="top"
+                    offset={8}
+                    style={barLabelStyle}
+                  />
+                </Bar>
+              )}
+            </BarChart>
+          </ResponsiveContainer>
+        )}
       </div>
     </section>
+  );
+}
+
+type ToggleButtonProps = {
+  active: boolean;
+  label: string;
+  onClick: () => void;
+};
+
+function ToggleButton({ active, label, onClick }: ToggleButtonProps) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={cn(
+        "min-w-[120px] rounded-xl px-5 py-2.5 text-sm font-semibold transition",
+        active
+          ? "bg-indigo-600 text-white shadow-sm"
+          : "text-slate-600 hover:bg-white hover:text-indigo-700",
+      )}
+    >
+      {label}
+    </button>
   );
 }

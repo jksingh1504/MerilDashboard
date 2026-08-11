@@ -1,17 +1,30 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect } from "react";
 import { AppIcon } from "@/components/AppIcon";
 import {
-  getCurrentFinancialYear,
-  getFinancialYearOptions,
-} from "@/lib/financial-year";
+  fetchFinancialYearStats,
+  setSelectedFinancialYear,
+} from "@/features/surgery/surgerySlice";
+import { getFinancialYearOptions } from "@/lib/financial-year";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
 
 export function FinancialYearSelect() {
+  const dispatch = useAppDispatch();
   const options = getFinancialYearOptions();
-  const [selectedFy, setSelectedFy] = useState(
-    getCurrentFinancialYear().value,
+  const { selectedFinancialYear, status } = useAppSelector(
+    (state) => state.surgery,
   );
+
+  useEffect(() => {
+    dispatch(
+      fetchFinancialYearStats({ financialYear: selectedFinancialYear }),
+    );
+  }, [dispatch, selectedFinancialYear]);
+
+  const handleChange = (financialYear: string) => {
+    dispatch(setSelectedFinancialYear(financialYear));
+  };
 
   return (
     <div className="relative">
@@ -26,9 +39,10 @@ export function FinancialYearSelect() {
       />
       <select
         id="financial-year"
-        value={selectedFy}
-        onChange={(event) => setSelectedFy(event.target.value)}
-        className="h-10 min-w-[132px] appearance-none rounded-full border border-indigo-200 bg-indigo-50 py-2 pl-10 pr-10 text-sm font-medium text-indigo-700 outline-none transition hover:border-indigo-300 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100"
+        value={selectedFinancialYear}
+        onChange={(event) => handleChange(event.target.value)}
+        disabled={status === "loading"}
+        className="h-10 min-w-[132px] appearance-none rounded-full border border-indigo-200 bg-indigo-50 py-2 pl-10 pr-10 text-sm font-medium text-indigo-700 outline-none transition hover:border-indigo-300 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 disabled:cursor-not-allowed disabled:opacity-70"
       >
         {options.map((option) => (
           <option key={option.value} value={option.value}>
