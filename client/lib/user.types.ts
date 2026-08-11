@@ -9,11 +9,20 @@ export type ApiUser = {
   username: string;
   email: string;
   userType: UserType;
+  emailVerified?: boolean;
 };
 
 export type ApiUserResponse = {
   success: boolean;
   user: ApiUser;
+  message?: string;
+};
+
+export type SignupOtpResponse = {
+  success: boolean;
+  email: string;
+  expiresInSeconds: number;
+  message: string;
 };
 
 const userTypeLabels: Record<UserType, string> = {

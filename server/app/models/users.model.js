@@ -13,6 +13,7 @@ const UserSchema = new Schema(
     },
     password: { type: String, required: true },
     userType: { type: String, default: "client" },
+    emailVerified: { type: Boolean, default: false },
   },
   commonTransform,
 );

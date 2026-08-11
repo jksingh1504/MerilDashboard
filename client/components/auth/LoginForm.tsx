@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -154,6 +155,16 @@ export function LoginForm() {
           {isSubmitting ? "Signing in..." : "Sign In"}
         </button>
       </form>
+
+      <p className="mt-6 text-center text-sm text-slate-500">
+        Don&apos;t have an account?{" "}
+        <Link
+          href="/signup"
+          className="font-semibold text-indigo-600 transition hover:text-indigo-700"
+        >
+          Sign up
+        </Link>
+      </p>
     </div>
   );
 }

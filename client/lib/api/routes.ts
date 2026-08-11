@@ -6,6 +6,9 @@ export const API_ROUTES = {
     login: `${API_PREFIX}/user/login`,
     logout: `${API_PREFIX}/user/logout`,
     create: `${API_PREFIX}/user`,
+    signupRequestOtp: `${API_PREFIX}/user/signup/request-otp`,
+    signupResendOtp: `${API_PREFIX}/user/signup/resend-otp`,
+    signupVerifyOtp: `${API_PREFIX}/user/signup/verify-otp`,
     byId: (userId: string) =>
       `${API_PREFIX}/user/${encodeURIComponent(userId)}`,
   },

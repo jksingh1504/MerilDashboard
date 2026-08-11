@@ -1,7 +1,12 @@
 const errorMessages = require("../constants/errorMessage.constants");
 
 function errorHandler(err, req, res, next) {
-  console.error(err); // log for debugging
+  const isExpectedClientError =
+    err.name === "AppError" && err.statusCode && err.statusCode < 500;
+
+  if (!isExpectedClientError) {
+    console.error(err);
+  }
 
   // Handle Mongoose duplicate key error (unique field)
   switch (true) {
