@@ -195,7 +195,16 @@ function PieChartShell({
             ))}
           </Pie>
           <Tooltip
-            formatter={tooltipFormatter ?? ((value, name) => [String(value), name])}
+            formatter={(value, name) => {
+              if (tooltipFormatter) {
+                return tooltipFormatter(
+                  Number(value ?? 0),
+                  String(name ?? ""),
+                );
+              }
+
+              return [String(value ?? ""), String(name ?? "")];
+            }}
             contentStyle={{
               borderRadius: "12px",
               border: "1px solid #e2e8f0",

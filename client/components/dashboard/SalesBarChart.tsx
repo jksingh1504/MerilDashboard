@@ -21,6 +21,13 @@ type ChartPoint = {
   tkr: number;
 };
 
+type TotalChartPoint = {
+  month: string;
+  totalSales: number;
+};
+
+type BarChartDataPoint = ChartPoint | TotalChartPoint;
+
 type ChartView = "split" | "total";
 
 const barLabelStyle = {
@@ -42,7 +49,7 @@ export function SalesBarChart({
 }: SalesBarChartProps) {
   const [chartView, setChartView] = useState<ChartView>("split");
 
-  const chartData = useMemo(
+  const chartData = useMemo<BarChartDataPoint[]>(
     () =>
       chartView === "total"
         ? data.map((item) => ({
