@@ -34,20 +34,24 @@ function authenticate(req, res, next) {
 }
 
 function setAuthCookie(res, token) {
+  const isProduction = process.env.NODE_ENV === "production";
+
   res.cookie(TOKEN_COOKIE_NAME, token, {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
+    secure: isProduction,
+    sameSite: isProduction ? "none" : "lax",
     maxAge: 5 * 24 * 60 * 60 * 1000,
     path: "/",
   });
 }
 
 function clearAuthCookie(res) {
+  const isProduction = process.env.NODE_ENV === "production";
+
   res.clearCookie(TOKEN_COOKIE_NAME, {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
+    secure: isProduction,
+    sameSite: isProduction ? "none" : "lax",
     path: "/",
   });
 }
