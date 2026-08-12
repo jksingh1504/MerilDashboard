@@ -11,6 +11,8 @@ import {
   getUserInitials,
   getUserTypeBadgeClass,
   getUserTypeLabel,
+  getEmailVerifiedBadgeClass,
+  getEmailVerifiedLabel,
 } from "@/lib/user.types";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { markUnauthenticated } from "@/features/auth/authSlice";
@@ -153,12 +155,20 @@ function ProfileMenuContent({
                 label="Email"
                 value={user.email}
               />
-              <ProfileDetailRow
-                icon="userProfile"
-                label="User ID"
-                value={user.id}
-                mono
-              />
+              <div className="flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2.5">
+                <div className="flex items-center gap-2 text-sm text-slate-600">
+                  <AppIcon name="userEmail" width={18} height={18} />
+                  Email Verified
+                </div>
+                <span
+                  className={cn(
+                    "rounded-full px-2.5 py-1 text-xs font-semibold",
+                    getEmailVerifiedBadgeClass(user.emailVerified),
+                  )}
+                >
+                  {getEmailVerifiedLabel(user.emailVerified)}
+                </span>
+              </div>
             </div>
 
             <div className="border-t border-slate-100 pt-2">

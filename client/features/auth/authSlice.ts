@@ -1,6 +1,7 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import { fetchCurrentUser, loginUser, logoutUser } from "@/features/user/userSlice";
 import { clearClientSessionFlags } from "@/lib/auth/session";
+import { hasAccessToken } from "@/lib/auth/token.storage";
 
 type AuthState = {
   isAuthenticated: boolean;
@@ -15,6 +16,10 @@ const initialState: AuthState = {
 export const verifySession = createAsyncThunk(
   "auth/verifySession",
   async (_, { dispatch, rejectWithValue }) => {
+    if (!hasAccessToken()) {
+      return rejectWithValue("No access token");
+    }
+
     try {
       await dispatch(fetchCurrentUser()).unwrap();
       return true;

@@ -15,6 +15,7 @@ export type ApiUser = {
 export type ApiUserResponse = {
   success: boolean;
   user: ApiUser;
+  token?: string;
   message?: string;
 };
 
@@ -53,4 +54,14 @@ export function getUserInitials(username: string) {
   }
 
   return username.slice(0, 2).toUpperCase();
+}
+
+export function getEmailVerifiedLabel(emailVerified?: boolean) {
+  return emailVerified ? "Verified" : "Not Verified";
+}
+
+export function getEmailVerifiedBadgeClass(emailVerified?: boolean) {
+  return emailVerified
+    ? "bg-emerald-100 text-emerald-700"
+    : "bg-amber-100 text-amber-700";
 }

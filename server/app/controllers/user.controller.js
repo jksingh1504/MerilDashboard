@@ -33,7 +33,7 @@ async function loginUser(req, res, next) {
 
     setAuthCookie(res, token);
 
-    return res.status(200).json({ success: true, user });
+    return res.status(200).json({ success: true, user, token });
   } catch (error) {
     next(error);
   }

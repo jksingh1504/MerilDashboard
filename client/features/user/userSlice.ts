@@ -5,6 +5,7 @@ import {
   loginUserApi,
   logoutUserApi,
 } from "@/features/user/userApi";
+import { setAccessToken, clearAccessToken } from "@/lib/auth/token.storage";
 import type { ApiUser } from "@/lib/user.types";
 
 export type RequestStatus = "idle" | "loading" | "succeeded" | "failed";
@@ -43,6 +44,11 @@ export const loginUser = createAsyncThunk(
   ) => {
     try {
       const response = await loginUserApi(credentials);
+
+      if (response.token) {
+        setAccessToken(response.token);
+      }
+
       return response.user;
     } catch (error) {
       const message =
@@ -57,6 +63,7 @@ export const logoutUser = createAsyncThunk(
   async (_, { rejectWithValue }) => {
     try {
       await logoutUserApi();
+      clearAccessToken();
       return true;
     } catch (error) {
       const message =

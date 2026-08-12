@@ -1,6 +1,5 @@
-// Cookie-based auth is managed by the server via httpOnly cookies.
-// Client auth state is kept in Redux after session verification.
+import { clearAccessToken } from "@/lib/auth/token.storage";
 
 export function clearClientSessionFlags() {
-  // Reserved for any future non-sensitive client-side cleanup.
+  clearAccessToken();
 }

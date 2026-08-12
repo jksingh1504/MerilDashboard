@@ -12,6 +12,7 @@ import {
   resendSignupOtpApi,
   verifySignupOtpApi,
 } from "@/features/user/userApi";
+import { setAccessToken } from "@/lib/auth/token.storage";
 import { setUser } from "@/features/user/userSlice";
 import { cn } from "@/lib/utils";
 import {
@@ -104,6 +105,10 @@ export function SignupForm() {
         email: pendingEmail,
         otp: values.otp,
       });
+
+      if (response.token) {
+        setAccessToken(response.token);
+      }
 
       dispatch(setUser(response.user));
       dispatch(markAuthenticated());

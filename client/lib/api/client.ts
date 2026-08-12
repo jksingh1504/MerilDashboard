@@ -1,4 +1,5 @@
 import { API_ORIGIN } from "@/lib/api/config";
+import { getAccessToken } from "@/lib/auth/token.storage";
 
 type ApiRequestOptions = RequestInit & {
   params?: Record<string, string>;
@@ -44,12 +45,14 @@ export async function apiRequest<T>(
   options: ApiRequestOptions = {},
 ): Promise<T> {
   const { params, headers, skipAuthRedirect = false, ...rest } = options;
+  const accessToken = getAccessToken();
 
   const response = await fetch(buildUrl(path, params), {
     ...rest,
     credentials: "include",
     headers: {
       "Content-Type": "application/json",
+      ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
       ...headers,
     },
   });

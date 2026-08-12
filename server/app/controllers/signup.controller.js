@@ -48,6 +48,7 @@ async function verifySignupOtp(req, res, next) {
       success: true,
       message: "Account created successfully",
       user,
+      token,
     });
   } catch (error) {
     next(error);
