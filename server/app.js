@@ -9,9 +9,7 @@ const CLIENT_URL = process.env.CLIENT_URL || "http://localhost:3001";
 
 const app = express();
 
-app.use(
-  cors(),
-);
+app.use(cors({ origin: CLIENT_URL, credentials: true }));
 app.use(express.json());
 app.use(cookieParser());
 
