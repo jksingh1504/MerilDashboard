@@ -1,4 +1,14 @@
-const INDIA_TIMEZONE = "Asia/Kolkata";
+const {
+  INDIA_TIMEZONE,
+  istCalendarDate,
+  istEndOfDay,
+  formatMonthKeyInIst,
+  getMonthLabelInIst,
+  buildMonthRangeInIst,
+  formatDateInIst,
+  istCurrentMonthEnd,
+  daysInCalendarMonth,
+} = require("./istDate.utils");
 
 function parseFinancialYear(fy) {
   const match = String(fy).trim().match(/^FY(\d{2})-(\d{2})$/i);
@@ -17,20 +27,9 @@ function parseFinancialYear(fy) {
     throw error;
   }
 
-  const fyStart = new Date(startYear, 3, 1);
-  const fyEnd = new Date(endYear, 2, 31, 23, 59, 59, 999);
-
-  const now = new Date();
-  const currentMonthEnd = new Date(
-    now.getFullYear(),
-    now.getMonth() + 1,
-    0,
-    23,
-    59,
-    59,
-    999,
-  );
-
+  const fyStart = istCalendarDate(startYear, 4, 1);
+  const fyEnd = istEndOfDay(endYear, 3, daysInCalendarMonth(endYear, 3));
+  const currentMonthEnd = istCurrentMonthEnd();
   const effectiveEnd = fyEnd < currentMonthEnd ? fyEnd : currentMonthEnd;
 
   if (effectiveEnd < fyStart) {
@@ -41,32 +40,19 @@ function parseFinancialYear(fy) {
 }
 
 function formatMonthKey(date) {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, "0");
-  return `${y}-${m}`;
+  return formatMonthKeyInIst(date);
 }
 
 function getMonthLabel(date) {
-  return date.toLocaleString("en-IN", { month: "long", year: "numeric" });
+  return getMonthLabelInIst(date);
 }
 
 function buildMonthRange(start, end) {
-  const months = [];
-  const cursor = new Date(start.getFullYear(), start.getMonth(), 1);
-
-  while (cursor <= end) {
-    months.push(new Date(cursor));
-    cursor.setMonth(cursor.getMonth() + 1);
-  }
-
-  return months;
+  return buildMonthRangeInIst(start, end);
 }
 
 function formatDateLocal(date) {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, "0");
-  const d = String(date.getDate()).padStart(2, "0");
-  return `${y}-${m}-${d}`;
+  return formatDateInIst(date);
 }
 
 module.exports = {

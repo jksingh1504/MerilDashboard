@@ -1,8 +1,18 @@
-require("dotenv").config();
 const path = require("path");
+
+const envArg = process.argv.find((arg) => arg.startsWith("--env="));
+
+if (envArg) {
+  require("dotenv").config({
+    path: path.resolve(__dirname, envArg.slice("--env=".length)),
+  });
+} else {
+  require("dotenv").config();
+}
 const XLSX = require("xlsx");
 const mongoose = require("mongoose");
 const { connectDB } = require("./app/utils/DB_configs");
+const { istCalendarDate } = require("./app/utils/istDate.utils");
 const SurgeryRecord = require("./app/models/surgeryRecord.model");
 
 const XLSX_FILE = path.join(__dirname, "meril-master.xlsx");
@@ -18,7 +28,7 @@ function excelSerialToDate(serial) {
   if (!serial && serial !== 0) return null;
   const parsed = XLSX.SSF.parse_date_code(Number(serial));
   if (!parsed) return null;
-  return new Date(parsed.y, parsed.m - 1, parsed.d);
+  return istCalendarDate(parsed.y, parsed.m, parsed.d);
 }
 
 function mapRow(row) {
