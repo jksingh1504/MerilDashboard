@@ -45,7 +45,6 @@ export function DashboardContent() {
 
   const chartData = toChartData(stats.monthlyStats);
   const activeDoctors = stats.doctorStats.length;
-  const hasNoSurgeryData = stats.summary.totalSales === 0;
   const periodLabel =
     stats.period.from && stats.period.to
       ? `${stats.period.from} to ${stats.period.to}`
@@ -57,21 +56,6 @@ export function DashboardContent() {
         <div className="flex items-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2 text-sm text-indigo-700">
           <span className="h-4 w-4 animate-spin rounded-full border-2 border-indigo-300 border-t-indigo-600" />
           Updating {selectedFinancialYear} data...
-        </div>
-      ) : null}
-
-      {hasNoSurgeryData ? (
-        <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-          No surgery records found for {selectedFinancialYear}. If this is
-          unexpected, re-import data from{" "}
-          <code className="rounded bg-amber-100 px-1.5 py-0.5 text-xs">
-            meril-master.xlsx
-          </code>{" "}
-          using{" "}
-          <code className="rounded bg-amber-100 px-1.5 py-0.5 text-xs">
-            npm run seed:dev
-          </code>{" "}
-          in the server folder.
         </div>
       ) : null}
 
