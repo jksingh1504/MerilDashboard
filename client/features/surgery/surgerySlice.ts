@@ -1,9 +1,11 @@
 import { createAsyncThunk, createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import {
+  deleteManagerSalesTargetApi,
   deleteSalesTargetApi,
   fetchFinancialYearStatsApi,
   fetchManagerSalesStatsApi,
   fetchSalesTargetsApi,
+  upsertManagerSalesTargetApi,
   upsertSalesTargetApi,
 } from "@/features/surgery/surgeryApi";
 import type {
@@ -29,6 +31,8 @@ type SurgeryState = {
   salesTargetsError: string | null;
   salesTargetMutationStatus: RequestStatus;
   salesTargetMutationError: string | null;
+  managerTargetMutationStatus: RequestStatus;
+  managerTargetMutationError: string | null;
 };
 
 const initialState: SurgeryState = {
@@ -44,6 +48,8 @@ const initialState: SurgeryState = {
   salesTargetsError: null,
   salesTargetMutationStatus: "idle",
   salesTargetMutationError: null,
+  managerTargetMutationStatus: "idle",
+  managerTargetMutationError: null,
 };
 
 export const fetchFinancialYearStats = createAsyncThunk(
@@ -130,6 +136,74 @@ export const clearSalesAchievementTarget = createAsyncThunk(
   },
 );
 
+function applyManagerTargetUpdate(
+  managerStats: ManagerSalesStats | null,
+  managerName: string,
+  target: number | null,
+) {
+  if (!managerStats) {
+    return managerStats;
+  }
+
+  return {
+    ...managerStats,
+    managerStats: managerStats.managerStats.map((manager) => {
+      if (manager.managerName !== managerName) {
+        return manager;
+      }
+
+      const achievementPercent =
+        target && target > 0
+          ? Math.round((manager.totalSales / target) * 100)
+          : null;
+
+      return {
+        ...manager,
+        target,
+        achievementPercent,
+      };
+    }),
+  };
+}
+
+export const saveManagerSalesTarget = createAsyncThunk(
+  "surgery/saveManagerSalesTarget",
+  async (
+    payload: { financialYear: string; managerName: string; target: number },
+    { rejectWithValue },
+  ) => {
+    try {
+      const response = await upsertManagerSalesTargetApi(payload);
+      return response;
+    } catch (error) {
+      const message =
+        error instanceof Error
+          ? error.message
+          : "Failed to save manager sales target";
+      return rejectWithValue(message);
+    }
+  },
+);
+
+export const clearManagerSalesTarget = createAsyncThunk(
+  "surgery/clearManagerSalesTarget",
+  async (
+    payload: { financialYear: string; managerName: string },
+    { rejectWithValue },
+  ) => {
+    try {
+      await deleteManagerSalesTargetApi(payload);
+      return payload;
+    } catch (error) {
+      const message =
+        error instanceof Error
+          ? error.message
+          : "Failed to reset manager sales target";
+      return rejectWithValue(message);
+    }
+  },
+);
+
 const surgerySlice = createSlice({
   name: "surgery",
   initialState,
@@ -148,28 +222,51 @@ const surgerySlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
-      .addCase(fetchFinancialYearStats.pending, (state) => {
+      .addCase(fetchFinancialYearStats.pending, (state, action) => {
+        if (action.meta.arg.financialYear !== state.selectedFinancialYear) {
+          return;
+        }
+
         state.status = "loading";
         state.error = null;
       })
       .addCase(fetchFinancialYearStats.fulfilled, (state, action) => {
+        if (action.meta.arg.financialYear !== state.selectedFinancialYear) {
+          return;
+        }
+
         state.status = "succeeded";
         state.stats = action.payload;
-        state.selectedFinancialYear = action.payload.financialYear;
       })
       .addCase(fetchFinancialYearStats.rejected, (state, action) => {
+        if (action.meta.arg.financialYear !== state.selectedFinancialYear) {
+          return;
+        }
+
         state.status = "failed";
         state.error = action.payload as string;
       })
-      .addCase(fetchManagerSalesStats.pending, (state) => {
+      .addCase(fetchManagerSalesStats.pending, (state, action) => {
+        if (action.meta.arg.financialYear !== state.selectedFinancialYear) {
+          return;
+        }
+
         state.managerStatsStatus = "loading";
         state.managerStatsError = null;
       })
       .addCase(fetchManagerSalesStats.fulfilled, (state, action) => {
+        if (action.meta.arg.financialYear !== state.selectedFinancialYear) {
+          return;
+        }
+
         state.managerStatsStatus = "succeeded";
         state.managerStats = action.payload;
       })
       .addCase(fetchManagerSalesStats.rejected, (state, action) => {
+        if (action.meta.arg.financialYear !== state.selectedFinancialYear) {
+          return;
+        }
+
         state.managerStatsStatus = "failed";
         state.managerStatsError = action.payload as string;
       })
@@ -209,6 +306,38 @@ const surgerySlice = createSlice({
       .addCase(clearSalesAchievementTarget.rejected, (state, action) => {
         state.salesTargetMutationStatus = "failed";
         state.salesTargetMutationError = action.payload as string;
+      })
+      .addCase(saveManagerSalesTarget.pending, (state) => {
+        state.managerTargetMutationStatus = "loading";
+        state.managerTargetMutationError = null;
+      })
+      .addCase(saveManagerSalesTarget.fulfilled, (state, action) => {
+        state.managerTargetMutationStatus = "succeeded";
+        state.managerStats = applyManagerTargetUpdate(
+          state.managerStats,
+          action.payload.managerName,
+          action.payload.target,
+        );
+      })
+      .addCase(saveManagerSalesTarget.rejected, (state, action) => {
+        state.managerTargetMutationStatus = "failed";
+        state.managerTargetMutationError = action.payload as string;
+      })
+      .addCase(clearManagerSalesTarget.pending, (state) => {
+        state.managerTargetMutationStatus = "loading";
+        state.managerTargetMutationError = null;
+      })
+      .addCase(clearManagerSalesTarget.fulfilled, (state, action) => {
+        state.managerTargetMutationStatus = "succeeded";
+        state.managerStats = applyManagerTargetUpdate(
+          state.managerStats,
+          action.payload.managerName,
+          null,
+        );
+      })
+      .addCase(clearManagerSalesTarget.rejected, (state, action) => {
+        state.managerTargetMutationStatus = "failed";
+        state.managerTargetMutationError = action.payload as string;
       });
   },
 });

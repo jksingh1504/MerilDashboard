@@ -31,5 +31,7 @@
   "loginHidePassword": "mdi:eye-off-outline",
   "loginSubmit": "mdi:login",
   "toastWarning": "mdi:alert-circle-outline",
+  "toastSuccess": "mdi:check-circle-outline",
+  "toastError": "mdi:alert-circle-outline",
   "toastClose": "mdi:close"
 }

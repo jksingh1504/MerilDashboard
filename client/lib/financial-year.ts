@@ -36,3 +36,28 @@ export function getFinancialYearOptions(date = new Date()): FinancialYear[] {
 export function getCurrentFinancialYear(date = new Date()): FinancialYear {
   return formatFinancialYear(getCurrentFyStartYear(date));
 }
+
+export function parseFinancialYearStartYear(code: string): number | null {
+  const match = code.trim().match(/^FY(\d{2})-(\d{2})$/i);
+  if (!match) {
+    return null;
+  }
+
+  const startYear = 2000 + Number(match[1]);
+  const endYear = 2000 + Number(match[2]);
+
+  if (endYear !== startYear + 1) {
+    return null;
+  }
+
+  return startYear;
+}
+
+export function isFutureFinancialYear(code: string, date = new Date()): boolean {
+  const startYear = parseFinancialYearStartYear(code);
+  if (startYear === null) {
+    return false;
+  }
+
+  return startYear > getCurrentFyStartYear(date);
+}

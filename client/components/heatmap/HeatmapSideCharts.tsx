@@ -13,18 +13,27 @@ import {
   CHART_BOX_PADDING_LEFT,
   PIE_INNER_RADIUS_PERCENT,
   PIE_OUTER_RADIUS_PERCENT,
+  MANAGER_SIDEBAR_WIDTH,
   SIDE_CHARTS_HEIGHT,
 } from "@/components/heatmap/heatmap.constants";
 import {
+  clearManagerSalesTarget,
   clearSalesAchievementTarget,
+  saveManagerSalesTarget,
   saveSalesAchievementTarget,
 } from "@/features/surgery/surgerySlice";
 import { getSalesAchievementTarget } from "@/features/surgery/surgery.utils";
+import { isAdminUser } from "@/lib/auth.utils";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 
 type PieSlice = {
   name: string;
   value: number;
+};
+
+type ManagerLegendEntry = PieSlice & {
+  target: number | null;
+  achievementPercent: number | null;
 };
 
 const PIE_PALETTE = [
@@ -48,6 +57,7 @@ type ChartArticleProps = {
   legend: PieSlice[];
   legendColors: string[];
   legendFormatter?: (entry: PieSlice) => string;
+  legendDetailFormatter?: (entry: PieSlice) => string | null;
   tooltipFormatter?: (value: number, name: string) => [string, string];
   children: React.ReactNode;
   action?: React.ReactNode;
@@ -60,6 +70,9 @@ type ChartArticleProps = {
   subtitleClassName?: string;
   subtitleFontSize?: number;
   subtitleBold?: boolean;
+  className?: string;
+  sidebarWidth?: string;
+  legendLayout?: "inline" | "stacked";
 };
 
 function ChartArticle({
@@ -69,6 +82,7 @@ function ChartArticle({
   legend,
   legendColors,
   legendFormatter,
+  legendDetailFormatter,
   tooltipFormatter,
   children,
   action,
@@ -77,14 +91,17 @@ function ChartArticle({
   legendInteractive = false,
   selectedLegendIndex = 0,
   onLegendSelect,
-  legendFontSize = 11,
+  legendFontSize = 13,
   subtitleClassName = "text-slate-500",
-  subtitleFontSize = 12,
+  subtitleFontSize = 14,
   subtitleBold = true,
+  className = "min-h-0 flex-1",
+  sidebarWidth = "38%",
+  legendLayout = "inline",
 }: ChartArticleProps) {
   return (
     <article
-      className="flex min-h-0 flex-1 items-stretch gap-2 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
+      className={`flex items-stretch gap-2 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm ${className}`}
       style={{
         paddingTop,
         paddingRight: CHART_BOX_PADDING,
@@ -92,65 +109,118 @@ function ChartArticle({
         paddingLeft: CHART_BOX_PADDING_LEFT,
       }}
     >
-      <div className="flex w-[36%] min-w-[100px] shrink-0 flex-col justify-center">
-        <h3 className="text-[14px] font-bold leading-tight text-slate-900">
-          {title}
-        </h3>
-        <p
-          className={`mt-1 leading-snug ${subtitleBold ? "font-bold" : "font-normal"} ${subtitleClassName}`}
-          style={{ fontSize: subtitleFontSize }}
-        >
-          {subtitle}
-        </p>
-        <p className="mt-1 text-[12px] font-bold text-slate-400">
-          {financialYear}
-        </p>
-        <ul className="mt-2 space-y-1">
-          {legend.map((entry, index) => {
-            const isSelected = legendInteractive && selectedLegendIndex === index;
-            const legendLabel = legendFormatter
-              ? legendFormatter(entry)
-              : `${entry.name} (${entry.value})`;
+      <div
+        className="flex min-h-0 shrink-0 flex-col"
+        style={{ width: sidebarWidth }}
+      >
+        <div className="shrink-0">
+          <h3 className="text-[15px] font-bold leading-tight text-slate-900">
+            {title}
+          </h3>
+          <p
+            className={`mt-0.5 line-clamp-2 leading-snug ${subtitleBold ? "font-bold" : "font-normal"} ${subtitleClassName}`}
+            style={{ fontSize: subtitleFontSize }}
+            title={subtitle}
+          >
+            {subtitle}
+          </p>
+          <p className="mt-0.5 text-[12px] font-bold text-slate-400">
+            {financialYear}
+          </p>
+        </div>
 
-            if (legendInteractive) {
+        {legend.length > 0 ? (
+          <ul className="mt-1.5 min-h-0 flex-1 space-y-0.5 overflow-y-auto overscroll-contain pr-0.5">
+            {legend.map((entry, index) => {
+              const isSelected =
+                legendInteractive && selectedLegendIndex === index;
+              const legendLabel = legendFormatter
+                ? legendFormatter(entry)
+                : `${entry.name} (${entry.value})`;
+              const legendDetail = legendDetailFormatter?.(entry);
+
+              if (legendInteractive) {
+                return (
+                  <li key={`${entry.name}-${index}`}>
+                    <button
+                      type="button"
+                      onClick={() => onLegendSelect?.(index)}
+                      title={legendDetail ? `${legendLabel} · ${legendDetail}` : legendLabel}
+                      className={`flex w-full cursor-pointer rounded-md px-1 py-0.5 text-left transition ${
+                        legendLayout === "stacked"
+                          ? "flex-col items-start gap-0.5"
+                          : "items-center gap-1.5"
+                      } ${
+                        isSelected
+                          ? "bg-slate-100 text-slate-900"
+                          : "text-slate-600 hover:bg-slate-50"
+                      }`}
+                    >
+                      <span className="flex min-w-0 items-center gap-1.5">
+                        <span
+                          className="h-1.5 w-1.5 shrink-0 rounded-full"
+                          style={{ backgroundColor: legendColors[index] }}
+                        />
+                        <span
+                          className={`min-w-0 font-bold leading-tight ${
+                            legendLayout === "stacked" ? "truncate" : "truncate"
+                          }`}
+                          style={{ fontSize: legendFontSize }}
+                        >
+                          {legendLayout === "stacked" ? entry.name : legendLabel}
+                        </span>
+                      </span>
+                      {legendLayout === "stacked" && legendDetail ? (
+                        <span
+                          className="pl-3 text-[11px] font-semibold leading-tight text-slate-500"
+                        >
+                          {legendDetail}
+                        </span>
+                      ) : null}
+                    </button>
+                  </li>
+                );
+              }
+
               return (
-                <li key={entry.name}>
-                  <button
-                    type="button"
-                    onClick={() => onLegendSelect?.(index)}
-                    className={`flex w-full cursor-pointer items-center gap-1.5 rounded-md px-1 py-0.5 text-left font-bold leading-tight transition ${
-                      isSelected
-                        ? "bg-slate-100 text-slate-900"
-                        : "text-slate-600 hover:bg-slate-50"
-                    }`}
-                    style={{ fontSize: legendFontSize }}
-                  >
+                <li
+                  key={`${entry.name}-${index}`}
+                  className={`flex font-bold leading-tight text-slate-600 ${
+                    legendLayout === "stacked"
+                      ? "flex-col items-start gap-0.5"
+                      : "items-center gap-1.5"
+                  }`}
+                >
+                  <span className="flex min-w-0 items-center gap-1.5">
                     <span
-                      className="h-2 w-2 shrink-0 rounded-full"
+                      className="h-1.5 w-1.5 shrink-0 rounded-full"
                       style={{ backgroundColor: legendColors[index] }}
                     />
-                    <span className="truncate">{legendLabel}</span>
-                  </button>
+                    <span
+                      className="truncate"
+                      style={{ fontSize: legendFontSize }}
+                    >
+                      {legendLayout === "stacked" ? entry.name : legendLabel}
+                    </span>
+                  </span>
+                  {legendLayout === "stacked" && legendDetail ? (
+                    <span className="pl-3 text-[11px] font-semibold text-slate-500">
+                      {legendDetail}
+                    </span>
+                  ) : null}
                 </li>
               );
-            }
+            })}
+          </ul>
+        ) : (
+          <div className="min-h-0 flex-1" />
+        )}
 
-            return (
-              <li
-                key={entry.name}
-                className="flex items-center gap-1.5 font-bold leading-tight text-slate-600"
-                style={{ fontSize: legendFontSize }}
-              >
-                <span
-                  className="h-2 w-2 shrink-0 rounded-full"
-                  style={{ backgroundColor: legendColors[index] }}
-                />
-                <span className="truncate">{legendLabel}</span>
-              </li>
-            );
-          })}
-        </ul>
-        {action ? <div className="mt-3">{action}</div> : null}
+        {action ? (
+          <div className="mt-1.5 max-h-[42%] shrink-0 overflow-y-auto overscroll-contain border-t border-slate-100 pt-1.5">
+            {action}
+          </div>
+        ) : null}
       </div>
 
       <div className="relative min-h-0 min-w-0 flex-1">{children}</div>
@@ -204,7 +274,7 @@ function PieChartShell({
             contentStyle={{
               borderRadius: "12px",
               border: "1px solid #e2e8f0",
-              fontSize: "12px",
+              fontSize: "14px",
               fontWeight: 700,
             }}
           />
@@ -227,16 +297,21 @@ type ManagerPieMode = "areas" | "share";
 function ManagerViewToggle({
   mode,
   onChange,
+  disabled = false,
 }: {
   mode: ManagerPieMode;
   onChange: (mode: ManagerPieMode) => void;
+  disabled?: boolean;
 }) {
   const isShare = mode === "share";
 
   return (
-    <div className="flex items-center gap-2">
+    <div
+      className={`flex items-center gap-1.5 ${disabled ? "opacity-50" : ""}`}
+      aria-disabled={disabled}
+    >
       <span
-        className={`text-[13px] font-bold leading-none ${
+        className={`text-[12px] font-bold leading-none ${
           isShare ? "text-slate-400" : "text-slate-700"
         }`}
       >
@@ -247,10 +322,11 @@ function ManagerViewToggle({
         role="switch"
         aria-checked={isShare}
         aria-label="Toggle between area breakdown and FY sales share"
-        onClick={() => onChange(isShare ? "areas" : "share")}
-        className={`relative h-5 w-9 shrink-0 cursor-pointer rounded-full p-0.5 transition-colors ${
-          isShare ? "bg-indigo-600" : "bg-slate-300"
-        }`}
+        onClick={() => !disabled && onChange(isShare ? "areas" : "share")}
+        disabled={disabled}
+        className={`relative h-5 w-9 shrink-0 rounded-full p-0.5 transition-colors ${
+          disabled ? "cursor-not-allowed" : "cursor-pointer"
+        } ${isShare ? "bg-indigo-600" : "bg-slate-300"}`}
       >
         <span
           className={`block h-4 w-4 rounded-full bg-white shadow-sm transition-transform ${
@@ -259,7 +335,7 @@ function ManagerViewToggle({
         />
       </button>
       <span
-        className={`text-[13px] font-bold leading-none ${
+        className={`text-[12px] font-bold leading-none ${
           isShare ? "text-slate-700" : "text-slate-400"
         }`}
       >
@@ -269,13 +345,56 @@ function ManagerViewToggle({
   );
 }
 
+function ManagerIndividualToggle({
+  enabled,
+  onChange,
+}: {
+  enabled: boolean;
+  onChange: (enabled: boolean) => void;
+}) {
+  return (
+    <div className="flex items-center gap-1.5">
+      <span
+        className={`text-[12px] font-bold leading-none ${
+          enabled ? "text-slate-400" : "text-slate-700"
+        }`}
+      >
+        Sales
+      </span>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={enabled}
+        aria-label="Toggle individual manager target view"
+        onClick={() => onChange(!enabled)}
+        className={`relative h-5 w-9 shrink-0 cursor-pointer rounded-full p-0.5 transition-colors ${
+          enabled ? "bg-indigo-600" : "bg-slate-300"
+        }`}
+      >
+        <span
+          className={`block h-4 w-4 rounded-full bg-white shadow-sm transition-transform ${
+            enabled ? "translate-x-4" : "translate-x-0"
+          }`}
+        />
+      </button>
+      <span
+        className={`text-[12px] font-bold leading-none ${
+          enabled ? "text-slate-700" : "text-slate-400"
+        }`}
+      >
+        Individual
+      </span>
+    </div>
+  );
+}
+
 function AchievementCenterLabel({ percent }: { percent: number }) {
   return (
     <>
-      <span className="text-[20px] font-bold leading-none text-slate-900">
+      <span className="text-[18px] font-bold leading-none text-slate-900">
         {percent}%
       </span>
-      <span className="mt-1 text-[14px] font-semibold leading-none text-slate-600">
+      <span className="mt-0.5 text-[13px] font-semibold leading-none text-slate-600">
         Achieved
       </span>
     </>
@@ -285,13 +404,130 @@ function AchievementCenterLabel({ percent }: { percent: number }) {
 function ManagerShareCenterLabel({ percent }: { percent: number }) {
   return (
     <>
-      <span className="text-[20px] font-bold leading-none text-slate-900">
+      <span className="text-[18px] font-bold leading-none text-slate-900">
         {percent}%
       </span>
-      <span className="mt-1 text-[14px] font-semibold leading-none text-slate-600">
+      <span className="mt-0.5 text-[13px] font-semibold leading-none text-slate-600">
         FY Share
       </span>
     </>
+  );
+}
+
+function SetManagerTargetButton({
+  financialYear,
+  managerName,
+  currentTarget,
+  isSaving,
+}: {
+  financialYear: string;
+  managerName: string;
+  currentTarget: number | null;
+  isSaving: boolean;
+}) {
+  const dispatch = useAppDispatch();
+  const [isEditing, setIsEditing] = useState(false);
+  const [inputValue, setInputValue] = useState(
+    currentTarget ? String(currentTarget) : "",
+  );
+
+  useEffect(() => {
+    setInputValue(currentTarget ? String(currentTarget) : "");
+  }, [currentTarget, managerName]);
+
+  const handleSave = async () => {
+    const parsed = Number(inputValue);
+    if (!Number.isFinite(parsed) || parsed <= 0) {
+      return;
+    }
+
+    await dispatch(
+      saveManagerSalesTarget({
+        financialYear,
+        managerName,
+        target: Math.round(parsed),
+      }),
+    ).unwrap();
+    setIsEditing(false);
+  };
+
+  const handleReset = async () => {
+    await dispatch(
+      clearManagerSalesTarget({ financialYear, managerName }),
+    ).unwrap();
+    setIsEditing(false);
+  };
+
+  if (isEditing) {
+    return (
+      <div className="space-y-1.5">
+        <input
+          type="number"
+          min={1}
+          value={inputValue}
+          onChange={(event) => setInputValue(event.target.value)}
+          className="h-7 w-full rounded-md border border-slate-200 px-2 text-[12px] font-semibold text-slate-800 outline-none focus:border-indigo-300 focus:ring-2 focus:ring-indigo-100"
+        />
+        <div className="flex gap-1">
+          <button
+            type="button"
+            onClick={handleSave}
+            disabled={isSaving}
+            className="cursor-pointer rounded-md bg-blue-600 px-2 py-0.5 text-[7px] font-bold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {isSaving ? "Saving..." : "Save"}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setInputValue(currentTarget ? String(currentTarget) : "");
+              setIsEditing(false);
+            }}
+            className="cursor-pointer rounded-md border border-slate-200 px-2 py-0.5 text-[7px] font-bold text-slate-600 hover:bg-slate-50"
+          >
+            Cancel
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-1">
+      <p className="text-[12px] font-bold leading-tight text-red-600">
+        {currentTarget
+          ? `Target: ${currentTarget.toLocaleString("en-IN")}`
+          : "No target set"}
+      </p>
+      <div className="flex flex-wrap items-center gap-1">
+        <button
+          type="button"
+          onClick={() => setIsEditing(true)}
+          disabled={isSaving}
+          className="cursor-pointer rounded-md bg-blue-600 px-2 py-0.5 text-[7px] font-bold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          Set Target
+        </button>
+        {currentTarget ? (
+          <button
+            type="button"
+            onClick={handleReset}
+            disabled={isSaving}
+            className="cursor-pointer rounded-md bg-black px-2 py-0.5 text-[7px] font-bold text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {isSaving ? "Resetting..." : "Reset"}
+          </button>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+function ReadOnlyTargetLabel({ target }: { target: number }) {
+  return (
+    <p className="text-[12px] font-bold leading-tight text-slate-600">
+      Target: {target.toLocaleString("en-IN")}
+    </p>
   );
 }
 
@@ -333,20 +569,20 @@ function SetAchievementTargetButton({
 
   if (isEditing) {
     return (
-      <div className="space-y-2">
+      <div className="space-y-1.5">
         <input
           type="number"
           min={1}
           value={inputValue}
           onChange={(event) => setInputValue(event.target.value)}
-          className="h-8 w-full rounded-lg border border-slate-200 px-2 text-[11px] font-bold text-slate-800 outline-none focus:border-indigo-300 focus:ring-2 focus:ring-indigo-100"
+          className="h-7 w-full rounded-md border border-slate-200 px-2 text-[12px] font-semibold text-slate-800 outline-none focus:border-indigo-300 focus:ring-2 focus:ring-indigo-100"
         />
-        <div className="flex gap-1.5">
+        <div className="flex gap-1">
           <button
             type="button"
             onClick={handleSave}
             disabled={isSaving}
-            className="cursor-pointer rounded-md bg-blue-600 px-2 py-1 text-[6px] font-black text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+            className="cursor-pointer rounded-md bg-blue-600 px-2 py-0.5 text-[7px] font-bold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isSaving ? "Saving..." : "Save"}
           </button>
@@ -356,7 +592,7 @@ function SetAchievementTargetButton({
               setInputValue(String(currentTarget));
               setIsEditing(false);
             }}
-            className="cursor-pointer rounded-md border border-slate-200 px-2 py-1 text-[6px] font-black text-slate-600 hover:bg-slate-50"
+            className="cursor-pointer rounded-md border border-slate-200 px-2 py-0.5 text-[7px] font-bold text-slate-600 hover:bg-slate-50"
           >
             Cancel
           </button>
@@ -367,15 +603,15 @@ function SetAchievementTargetButton({
 
   return (
     <div className="space-y-1">
-      <p className="text-[13px] font-bold text-red-600">
+      <p className="text-[12px] font-bold leading-tight text-red-600">
         Target: {currentTarget.toLocaleString("en-IN")}
       </p>
-      <div className="flex flex-wrap items-center gap-1.5">
+      <div className="flex flex-wrap items-center gap-1">
         <button
           type="button"
           onClick={() => setIsEditing(true)}
           disabled={isSaving}
-          className="cursor-pointer rounded-md bg-blue-600 px-2 py-1 text-[6px] font-black text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+          className="cursor-pointer rounded-md bg-blue-600 px-2 py-0.5 text-[7px] font-bold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
         >
           Set Target
         </button>
@@ -383,7 +619,7 @@ function SetAchievementTargetButton({
           type="button"
           onClick={handleReset}
           disabled={isSaving}
-          className="cursor-pointer rounded-md bg-black px-2 py-1 text-[6px] font-black text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
+          className="cursor-pointer rounded-md bg-black px-2 py-0.5 text-[7px] font-bold text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isSaving ? "Resetting..." : "Reset"}
         </button>
@@ -400,9 +636,13 @@ export function HeatmapSideCharts() {
     selectedFinancialYear,
     salesAchievementTargets,
     salesTargetMutationStatus,
+    managerTargetMutationStatus,
   } = useAppSelector((state) => state.surgery);
+  const profile = useAppSelector((state) => state.user.profile);
+  const isAdmin = isAdminUser(profile);
   const [selectedManagerIndex, setSelectedManagerIndex] = useState(0);
   const [managerPieMode, setManagerPieMode] = useState<ManagerPieMode>("areas");
+  const [showIndividualTargets, setShowIndividualTargets] = useState(false);
 
   const financialYear = stats?.financialYear ?? selectedFinancialYear;
   const totalThr = stats?.summary.totalThr ?? 0;
@@ -445,16 +685,19 @@ export function HeatmapSideCharts() {
   useEffect(() => {
     setSelectedManagerIndex(0);
     setManagerPieMode("areas");
+    setShowIndividualTargets(false);
   }, [financialYear, managerStatsList.length]);
 
   const selectedManager =
     managerStatsList[selectedManagerIndex] ?? managerStatsList[0] ?? null;
 
-  const managerLegendData = useMemo<PieSlice[]>(
+  const managerLegendData = useMemo<ManagerLegendEntry[]>(
     () =>
       managerStatsList.map((manager) => ({
         name: manager.managerName,
         value: manager.totalSales,
+        target: manager.target,
+        achievementPercent: manager.achievementPercent,
       })),
     [managerStatsList],
   );
@@ -485,6 +728,24 @@ export function HeatmapSideCharts() {
       ? Math.round((selectedManager.totalSales / totalSales) * 100)
       : 0;
 
+  const managerTarget = selectedManager?.target ?? null;
+  const managerAchievementPercent = selectedManager?.achievementPercent ?? null;
+
+  const managerTargetPieData = useMemo<PieSlice[]>(() => {
+    if (!selectedManager || !managerTarget || managerTarget <= 0) {
+      return [];
+    }
+
+    const achievedPercent = managerAchievementPercent ?? 0;
+    const achievedSlice = Math.min(100, achievedPercent);
+    const remainingSlice = Math.max(0, 100 - achievedSlice);
+
+    return [
+      { name: "Achieved", value: achievedSlice },
+      { name: "Remaining", value: remainingSlice },
+    ];
+  }, [managerAchievementPercent, managerTarget, selectedManager]);
+
   const managerSharePieData = useMemo<PieSlice[]>(() => {
     if (!selectedManager) {
       return [];
@@ -498,14 +759,21 @@ export function HeatmapSideCharts() {
     ];
   }, [selectedManager, totalSales]);
 
-  const activeManagerPieData =
-    managerPieMode === "share" ? managerSharePieData : managerAreaPieData;
+  const activeManagerPieData = showIndividualTargets
+    ? managerTargetPieData
+    : managerPieMode === "share"
+      ? managerSharePieData
+      : managerAreaPieData;
 
-  const activeManagerPieTotal =
-    managerPieMode === "share" ? totalSales : managerAreaPieTotal;
+  const activeManagerPieTotal = showIndividualTargets
+    ? 100
+    : managerPieMode === "share"
+      ? totalSales
+      : managerAreaPieTotal;
 
-  const activeManagerPieColors =
-    managerPieMode === "share"
+  const activeManagerPieColors = showIndividualTargets
+    ? [ACHIEVED_COLOR, REMAINING_COLOR]
+    : managerPieMode === "share"
       ? [MANAGER_SHARE_COLOR, MANAGER_OTHERS_COLOR]
       : managerAreaColors;
 
@@ -519,10 +787,11 @@ export function HeatmapSideCharts() {
 
   return (
     <div
-      className="flex min-w-0 flex-1 flex-col gap-3"
+      className="flex min-w-0 flex-1 flex-col gap-2"
       style={{ height: SIDE_CHARTS_HEIGHT }}
     >
       <ChartArticle
+        className="min-h-0 flex-[0.85]"
         title="Surgery Type Split"
         subtitle="THR vs TKR"
         financialYear={financialYear}
@@ -551,11 +820,12 @@ export function HeatmapSideCharts() {
       </ChartArticle>
 
       <ChartArticle
+        className="min-h-0 flex-1"
         title="Sales Achievement"
         subtitle={`${totalSales.toLocaleString("en-IN")} of ${achievementTarget.toLocaleString("en-IN")} target`}
         financialYear={financialYear}
-        paddingTop={36}
-        paddingBottom={38}
+        paddingTop={12}
+        paddingBottom={12}
         legend={[
           { name: "Achieved", value: achievedPercent },
           {
@@ -570,11 +840,15 @@ export function HeatmapSideCharts() {
             : `${entry.value}% remaining`
         }
         action={
-          <SetAchievementTargetButton
-            financialYear={financialYear}
-            currentTarget={achievementTarget}
-            isSaving={salesTargetMutationStatus === "loading"}
-          />
+          isAdmin ? (
+            <SetAchievementTargetButton
+              financialYear={financialYear}
+              currentTarget={achievementTarget}
+              isSaving={salesTargetMutationStatus === "loading"}
+            />
+          ) : (
+            <ReadOnlyTargetLabel target={achievementTarget} />
+          )
         }
       >
         <PieChartShell
@@ -586,9 +860,12 @@ export function HeatmapSideCharts() {
       </ChartArticle>
 
       <ChartArticle
+        className="min-h-0 flex-[1.55]"
         title="Manager Sales"
-        paddingTop={30}
-        paddingBottom={30}
+        paddingTop={10}
+        paddingBottom={10}
+        sidebarWidth={MANAGER_SIDEBAR_WIDTH}
+        legendLayout="stacked"
         subtitleClassName={
           selectedManager ? "text-green-600" : "text-slate-500"
         }
@@ -596,9 +873,15 @@ export function HeatmapSideCharts() {
         subtitleBold={false}
         subtitle={
           selectedManager
-            ? managerPieMode === "share"
-              ? `${managerSharePercent}% of ${totalSales.toLocaleString("en-IN")} FY total sales`
-              : `${selectedManager.totalSales.toLocaleString("en-IN")} surgeries across ${selectedManager.areaStats.length} areas`
+            ? showIndividualTargets
+              ? managerTarget
+                ? `${selectedManager.totalSales.toLocaleString("en-IN")} / ${managerTarget.toLocaleString("en-IN")} target`
+                : isAdmin
+                  ? "Set individual target"
+                  : "No target set"
+              : managerPieMode === "share"
+                ? `${managerSharePercent}% of FY total (${totalSales.toLocaleString("en-IN")})`
+                : `${selectedManager.totalSales.toLocaleString("en-IN")} sales · ${selectedManager.areaStats.length} areas`
             : managerStatsStatus === "loading"
               ? "Loading manager data..."
               : "No manager data available"
@@ -606,21 +889,68 @@ export function HeatmapSideCharts() {
         financialYear={financialYear}
         legend={managerLegendData}
         legendColors={managerLegendColors}
-        legendFontSize={13}
+        legendFontSize={12}
         legendInteractive={managerLegendData.length > 0}
         selectedLegendIndex={selectedManagerIndex}
         onLegendSelect={setSelectedManagerIndex}
-        legendFormatter={(entry) =>
-          `${entry.name} (${entry.value.toLocaleString("en-IN")})`
-        }
+        legendFormatter={(entry) => entry.name}
+        legendDetailFormatter={(entry) => {
+          const salesLabel = entry.value.toLocaleString("en-IN");
+          const managerEntry = entry as ManagerLegendEntry;
+
+          if (managerEntry.target) {
+            const percentLabel =
+              managerEntry.achievementPercent !== null
+                ? `${managerEntry.achievementPercent}%`
+                : "—";
+            return `${salesLabel} / ${managerEntry.target.toLocaleString("en-IN")} · ${percentLabel}`;
+          }
+
+          return `${salesLabel} sales`;
+        }}
         action={
           managerLegendData.length > 0 ? (
-            <ManagerViewToggle mode={managerPieMode} onChange={setManagerPieMode} />
+            <div className="space-y-1.5">
+              <ManagerViewToggle
+                mode={managerPieMode}
+                onChange={setManagerPieMode}
+                disabled={showIndividualTargets}
+              />
+              <ManagerIndividualToggle
+                enabled={showIndividualTargets}
+                onChange={setShowIndividualTargets}
+              />
+              {showIndividualTargets && selectedManager ? (
+                <>
+                  {isAdmin ? (
+                    <SetManagerTargetButton
+                      financialYear={financialYear}
+                      managerName={selectedManager.managerName}
+                      currentTarget={selectedManager.target}
+                      isSaving={managerTargetMutationStatus === "loading"}
+                    />
+                  ) : selectedManager.target ? (
+                    <ReadOnlyTargetLabel target={selectedManager.target} />
+                  ) : null}
+                  <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-semibold leading-tight text-slate-600">
+                    <span>THR: {selectedManager.thr.toLocaleString("en-IN")}</span>
+                    <span>TKR: {selectedManager.tkr.toLocaleString("en-IN")}</span>
+                    <span>FY share: {managerSharePercent}%</span>
+                    <span>
+                      Achv:{" "}
+                      {managerAchievementPercent !== null
+                        ? `${managerAchievementPercent}%`
+                        : "—"}
+                    </span>
+                  </div>
+                </>
+              ) : null}
+            </div>
           ) : null
         }
       >
         {managerStatsStatus === "loading" ? (
-          <div className="flex h-full items-center justify-center text-[11px] font-bold text-slate-400">
+          <div className="flex h-full items-center justify-center text-[13px] font-bold text-slate-400">
             Loading...
           </div>
         ) : activeManagerPieData.length > 0 ? (
@@ -628,6 +958,10 @@ export function HeatmapSideCharts() {
             data={activeManagerPieData}
             colors={activeManagerPieColors}
             tooltipFormatter={(value, name) => {
+              if (showIndividualTargets) {
+                return [`${value}%`, name];
+              }
+
               const percent =
                 activeManagerPieTotal > 0
                   ? Math.round((Number(value) / activeManagerPieTotal) * 100)
@@ -635,13 +969,19 @@ export function HeatmapSideCharts() {
               return [`${value} (${percent}%)`, name];
             }}
             centerLabel={
-              managerPieMode === "share" ? (
+              showIndividualTargets && managerAchievementPercent !== null ? (
+                <AchievementCenterLabel percent={managerAchievementPercent} />
+              ) : !showIndividualTargets && managerPieMode === "share" ? (
                 <ManagerShareCenterLabel percent={managerSharePercent} />
               ) : undefined
             }
           />
+        ) : showIndividualTargets && selectedManager ? (
+          <div className="flex h-full items-center justify-center px-4 text-center text-[13px] font-bold text-slate-400">
+            Set a target to view achievement
+          </div>
         ) : (
-          <div className="flex h-full items-center justify-center text-[11px] font-bold text-slate-400">
+          <div className="flex h-full items-center justify-center text-[13px] font-bold text-slate-400">
             No manager sales data
           </div>
         )}

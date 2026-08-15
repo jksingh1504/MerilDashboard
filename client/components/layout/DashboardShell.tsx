@@ -4,9 +4,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AppIcon } from "@/components/AppIcon";
 import { FinancialYearSelect } from "@/components/layout/FinancialYearSelect";
+import { MasterDataLoader } from "@/components/layout/MasterDataLoader";
 import { UserProfileLoader } from "@/components/layout/UserProfileLoader";
 import { UserProfileMenu } from "@/components/layout/UserProfileMenu";
 import { useAppSelector } from "@/store/hooks";
+import { isAdminUser } from "@/lib/auth.utils";
 
 const navItems = [
   { label: "Dashboard", href: "/", icon: "navDashboard" as const },
@@ -16,11 +18,18 @@ const navItems = [
   { label: "Reports", href: "#", icon: "navReports" as const },
 ];
 
-const adminNavItem = {
-  label: "Master Data",
-  href: "/admin/master-data",
-  icon: "navReports" as const,
-};
+const adminNavItems = [
+  {
+    label: "Sales Entry",
+    href: "/admin/sales-entry",
+    icon: "navSurgeries" as const,
+  },
+  {
+    label: "Master Data",
+    href: "/admin/master-data",
+    icon: "navReports" as const,
+  },
+];
 
 type DashboardShellProps = {
   children: React.ReactNode;
@@ -37,12 +46,13 @@ export function DashboardShell({
 }: DashboardShellProps) {
   const pathname = usePathname();
   const profile = useAppSelector((state) => state.user.profile);
-  const navigationItems =
-    profile?.userType === "admin" ? [...navItems, adminNavItem] : navItems;
+  const isAdmin = isAdminUser(profile);
+  const navigationItems = isAdmin ? [...navItems, ...adminNavItems] : navItems;
 
   return (
     <div className="min-h-screen bg-slate-100 text-slate-900">
       <UserProfileLoader />
+      <MasterDataLoader />
       <div className="mx-auto flex min-h-screen max-w-[1400px]">
         <aside className="hidden w-64 shrink-0 border-r border-slate-200 bg-white p-6 lg:block">
           <div className="mb-8 flex items-center gap-3">

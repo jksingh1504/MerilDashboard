@@ -20,6 +20,11 @@ export const API_ROUTES = {
     salesTargets: `${API_PREFIX}/surgery/sales-targets`,
     salesTarget: (financialYear: string) =>
       `${API_PREFIX}/surgery/sales-target/${encodeURIComponent(financialYear)}`,
+    managerSalesTargets: (financialYear: string) =>
+      `${API_PREFIX}/surgery/manager-sales-targets/${encodeURIComponent(financialYear)}`,
+    managerSalesTarget: (financialYear: string) =>
+      `${API_PREFIX}/surgery/manager-sales-target/${encodeURIComponent(financialYear)}`,
+    sales: `${API_PREFIX}/surgery/sales`,
   },
   masterData: {
     root: `${API_PREFIX}/master-data`,

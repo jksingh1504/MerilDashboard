@@ -1,5 +1,6 @@
 const { AppError } = require("./AppError");
 const errorMessages = require("../constants/errorMessage.constants");
+const { getIstDateParts } = require("./istDate.utils");
 
 const MASTER_DATA_KEY = "default";
 const PRODUCT_COLUMNS = Array.from({ length: 10 }, (_, index) => `Product ${index + 1}`);
@@ -10,6 +11,46 @@ function normalizeMasterDataText(value) {
   }
 
   return String(value).trim();
+}
+
+function parseFinancialYearCode(code) {
+  const match = String(code).trim().match(/^FY(\d{2})-(\d{2})$/i);
+  if (!match) {
+    return null;
+  }
+
+  const startYear = 2000 + Number(match[1]);
+  const endYear = 2000 + Number(match[2]);
+
+  if (endYear !== startYear + 1) {
+    return null;
+  }
+
+  return {
+    code: `FY${match[1]}-${match[2]}`.toUpperCase(),
+    startYear,
+  };
+}
+
+function getCurrentFinancialYearCode(date = new Date()) {
+  const { year, month } = getIstDateParts(date);
+  const fyStartYear = month >= 4 ? year : year - 1;
+
+  return `FY${String(fyStartYear).slice(-2)}-${String(fyStartYear + 1).slice(-2)}`;
+}
+
+function isFutureFinancialYearCode(code, date = new Date()) {
+  const parsed = parseFinancialYearCode(code);
+  if (!parsed) {
+    return false;
+  }
+
+  const currentParsed = parseFinancialYearCode(getCurrentFinancialYearCode(date));
+  if (!currentParsed) {
+    return false;
+  }
+
+  return parsed.startYear > currentParsed.startYear;
 }
 
 function normalizeFinancialYear(value) {
@@ -334,6 +375,24 @@ function validatePendingChangePayload(payload = {}) {
     throw new AppError(errorMessages.INVALID_MASTER_DATA_CHANGE, 400);
   }
 
+  if (mode === "delete") {
+    if (categoryId !== "financialYears") {
+      throw new AppError(errorMessages.MASTER_DATA_DELETE_NOT_ALLOWED, 403);
+    }
+
+    const next = normalizeEntryValue(categoryId, payload.next);
+
+    if (!isFutureFinancialYearCode(next.code)) {
+      throw new AppError(errorMessages.MASTER_DATA_FY_DELETE_NOT_ALLOWED, 403);
+    }
+
+    return {
+      categoryId,
+      mode: "delete",
+      next,
+    };
+  }
+
   if (mode !== "create") {
     throw new AppError(errorMessages.MASTER_DATA_UPDATE_NOT_ALLOWED, 403);
   }
@@ -352,7 +411,27 @@ function validatePendingChangePayload(payload = {}) {
 }
 
 function applyPendingChange(document, pendingChange) {
-  const { categoryId, next } = pendingChange;
+  const { categoryId, mode, next } = pendingChange;
+
+  if (mode === "delete") {
+    if (categoryId !== "financialYears") {
+      throw new AppError(errorMessages.MASTER_DATA_DELETE_NOT_ALLOWED, 403);
+    }
+
+    const entries = [...document.financialYears];
+    const index = entries.findIndex(
+      (entry) =>
+        normalizeMasterDataText(entry?.code).toUpperCase() === next.code,
+    );
+
+    if (index === -1) {
+      throw new AppError(errorMessages.MASTER_DATA_ENTRY_NOT_FOUND, 404);
+    }
+
+    entries.splice(index, 1);
+    document.financialYears = sortCategoryEntries(categoryId, entries);
+    return document;
+  }
 
   if (categoryId === "products") {
     const products = normalizeProducts(document.products);
@@ -401,6 +480,9 @@ module.exports = {
   PRODUCT_COLUMNS,
   sanitizeMasterDataPayload,
   normalizeFinancialYear,
+  parseFinancialYearCode,
+  getCurrentFinancialYearCode,
+  isFutureFinancialYearCode,
   validatePendingChangePayload,
   applyPendingChange,
   getCategoryLabel,

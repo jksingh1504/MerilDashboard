@@ -5,14 +5,18 @@ import type {
   MasterDataCategoryId,
   MasterDataDocument,
   MasterDataEntryValue,
+  MasterDataFinancialYear,
   MasterDataPendingChange,
   MasterDataProductSlot,
   MasterDataWizardStep,
 } from "@/lib/master-data.types";
 import {
-  fetchMasterDataApi,
   requestMasterDataChangeOtpApi,
 } from "@/features/master-data/masterDataApi";
+import {
+  fetchMasterData,
+  setMasterDataRecord,
+} from "@/features/master-data/masterDataSlice";
 import {
   MASTER_DATA_CATEGORIES,
   formatEntryValue,
@@ -24,13 +28,14 @@ import { MasterDataEntryValueDisplay } from "@/components/admin/master-data/Mast
 import { MasterDataProductViewModal } from "@/components/admin/master-data/MasterDataProductViewModal";
 import { MasterDataReviewPanel } from "@/components/admin/master-data/MasterDataReviewPanel";
 import { MasterDataOtpStep } from "@/components/admin/master-data/MasterDataOtpStep";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import { isFutureFinancialYear } from "@/lib/financial-year";
 
 export function MasterDataAdminContent() {
-  const [masterData, setMasterData] = useState<MasterDataDocument | null>(null);
-  const [loadStatus, setLoadStatus] = useState<"loading" | "failed" | "succeeded">(
-    "loading",
-  );
-  const [loadError, setLoadError] = useState<string | null>(null);
+  const dispatch = useAppDispatch();
+  const masterData = useAppSelector((state) => state.masterData.record);
+  const loadStatus = useAppSelector((state) => state.masterData.status);
+  const loadError = useAppSelector((state) => state.masterData.error);
   const [selectedCategoryId, setSelectedCategoryId] =
     useState<MasterDataCategoryId>("surgeons");
   const [searchQuery, setSearchQuery] = useState("");
@@ -44,9 +49,12 @@ export function MasterDataAdminContent() {
   const [viewProductSlot, setViewProductSlot] = useState<MasterDataProductSlot | null>(
     null,
   );
+  const [actionError, setActionError] = useState<string | null>(null);
 
   const selectedCategory = getCategoryById(selectedCategoryId);
   const isProductCategory = selectedCategory?.kind === "productSlot";
+  const isFinancialYearCategory = selectedCategoryId === "financialYears";
+  const showActionsColumn = isProductCategory || isFinancialYearCategory;
   const categoryEntries = useMemo(() => {
     if (!masterData) {
       return [];
@@ -67,36 +75,10 @@ export function MasterDataAdminContent() {
   }, [categoryEntries, searchQuery]);
 
   useEffect(() => {
-    let cancelled = false;
-
-    async function loadMasterData() {
-      setLoadStatus("loading");
-      setLoadError(null);
-
-      try {
-        const response = await fetchMasterDataApi();
-        if (!cancelled) {
-          setMasterData(response.record);
-          setLoadStatus("succeeded");
-        }
-      } catch (error) {
-        if (!cancelled) {
-          setLoadStatus("failed");
-          setLoadError(
-            error instanceof Error
-              ? error.message
-              : "Failed to load master data",
-          );
-        }
-      }
+    if (loadStatus === "idle") {
+      dispatch(fetchMasterData());
     }
-
-    loadMasterData();
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  }, [dispatch, loadStatus]);
 
   const openAddModal = () => {
     setAddModalOpen(true);
@@ -105,9 +87,19 @@ export function MasterDataAdminContent() {
   const handleAddSubmit = (value: MasterDataEntryValue) => {
     setPendingChange({
       categoryId: selectedCategoryId,
+      mode: "create",
       next: value,
     });
     setAddModalOpen(false);
+    setWizardStep("review");
+  };
+
+  const handleDeleteFinancialYear = (value: MasterDataFinancialYear) => {
+    setPendingChange({
+      categoryId: "financialYears",
+      mode: "delete",
+      next: value,
+    });
     setWizardStep("review");
   };
 
@@ -121,14 +113,14 @@ export function MasterDataAdminContent() {
     try {
       const response = await requestMasterDataChangeOtpApi({
         categoryId: pendingChange.categoryId,
-        mode: "create",
+        mode: pendingChange.mode,
         next: pendingChange.next,
       });
 
       setOtpExpiresAt(Date.now() + response.expiresInSeconds * 1000);
       setWizardStep("otp");
     } catch (error) {
-      setLoadError(
+      setActionError(
         error instanceof Error
           ? error.message
           : "Failed to send verification code",
@@ -139,7 +131,7 @@ export function MasterDataAdminContent() {
   };
 
   const handleOtpVerified = (record: MasterDataDocument) => {
-    setMasterData(record);
+    dispatch(setMasterDataRecord(record));
     setWizardStep("success");
     setOtpExpiresAt(null);
   };
@@ -149,7 +141,6 @@ export function MasterDataAdminContent() {
     setWizardStep("browse");
     setAddModalOpen(false);
     setOtpExpiresAt(null);
-    setLoadError(null);
   };
 
   useEffect(() => {
@@ -157,7 +148,7 @@ export function MasterDataAdminContent() {
     setViewProductSlot(null);
   }, [selectedCategoryId]);
 
-  if (loadStatus === "loading") {
+  if (loadStatus === "loading" && !masterData) {
     return (
       <div className="flex min-h-[320px] items-center justify-center rounded-2xl border border-slate-200 bg-white">
         <div className="flex flex-col items-center gap-3">
@@ -168,7 +159,7 @@ export function MasterDataAdminContent() {
     );
   }
 
-  if (loadStatus === "failed" || !masterData) {
+  if (loadStatus === "failed" || (!masterData && loadStatus !== "loading" && loadStatus !== "idle")) {
     return (
       <div className="rounded-2xl border border-rose-200 bg-rose-50 p-8 text-center">
         <h2 className="text-lg font-bold text-rose-900">Failed to load master data</h2>
@@ -177,7 +168,7 @@ export function MasterDataAdminContent() {
         </p>
         <button
           type="button"
-          onClick={() => window.location.reload()}
+          onClick={() => dispatch(fetchMasterData())}
           className="mt-5 rounded-xl bg-rose-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-rose-700"
         >
           Retry
@@ -186,16 +177,20 @@ export function MasterDataAdminContent() {
     );
   }
 
+  if (!masterData) {
+    return null;
+  }
+
   if (wizardStep === "review" && pendingChange && selectedCategory) {
     return (
       <MasterDataReviewPanel
         category={selectedCategory}
         change={pendingChange}
         isSubmitting={isRequestingOtp}
-        error={loadError}
+        error={actionError}
         onBack={() => {
           setWizardStep("browse");
-          setLoadError(null);
+          setActionError(null);
         }}
         onConfirm={handleConfirmReview}
       />
@@ -216,20 +211,61 @@ export function MasterDataAdminContent() {
   }
 
   if (wizardStep === "success" && pendingChange && selectedCategory) {
+    const isDelete = pendingChange.mode === "delete";
+
     return (
-      <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-8">
-        <h2 className="text-xl font-bold text-emerald-900">Entry added</h2>
-        <p className="mt-2 text-sm text-emerald-800">
-          New <span className="font-semibold">{selectedCategory.label}</span> entry
-          has been saved to the database.
+      <div
+        className={
+          isDelete
+            ? "rounded-2xl border border-rose-200 bg-rose-50 p-8"
+            : "rounded-2xl border border-emerald-200 bg-emerald-50 p-8"
+        }
+      >
+        <h2
+          className={
+            isDelete
+              ? "text-xl font-bold text-rose-900"
+              : "text-xl font-bold text-emerald-900"
+          }
+        >
+          {isDelete ? "Entry deleted" : "Entry added"}
+        </h2>
+        <p
+          className={
+            isDelete
+              ? "mt-2 text-sm text-rose-800"
+              : "mt-2 text-sm text-emerald-800"
+          }
+        >
+          {isDelete ? (
+            <>
+              <span className="font-semibold">{selectedCategory.label}</span> entry
+              has been removed from the database.
+            </>
+          ) : (
+            <>
+              New <span className="font-semibold">{selectedCategory.label}</span>{" "}
+              entry has been saved to the database.
+            </>
+          )}
         </p>
-        <div className="mt-4 rounded-xl border border-emerald-200 bg-white p-4 text-sm text-slate-700">
+        <div
+          className={
+            isDelete
+              ? "mt-4 rounded-xl border border-rose-200 bg-white p-4 text-sm text-slate-700"
+              : "mt-4 rounded-xl border border-emerald-200 bg-white p-4 text-sm text-slate-700"
+          }
+        >
           <MasterDataEntryValueDisplay value={pendingChange.next} />
         </div>
         <button
           type="button"
           onClick={resetWizard}
-          className="mt-6 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-emerald-700"
+          className={
+            isDelete
+              ? "mt-6 rounded-xl bg-rose-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-rose-700"
+              : "mt-6 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-emerald-700"
+          }
         >
           Back to master data
         </button>
@@ -316,7 +352,7 @@ export function MasterDataAdminContent() {
                   <th className="px-4 py-3 text-left font-semibold text-slate-600">
                     Value
                   </th>
-                  {isProductCategory ? (
+                  {showActionsColumn ? (
                     <th className="px-4 py-3 text-right font-semibold text-slate-600">
                       Actions
                     </th>
@@ -327,7 +363,7 @@ export function MasterDataAdminContent() {
                 {filteredEntries.length === 0 ? (
                   <tr>
                     <td
-                      colSpan={isProductCategory ? 3 : 2}
+                      colSpan={showActionsColumn ? 3 : 2}
                       className="px-4 py-8 text-center text-slate-500"
                     >
                       No entries found.
@@ -349,6 +385,21 @@ export function MasterDataAdminContent() {
                           >
                             View
                           </button>
+                        </td>
+                      ) : null}
+                      {isFinancialYearCategory && "code" in entry ? (
+                        <td className="px-4 py-3 text-right">
+                          {isFutureFinancialYear(entry.code) ? (
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteFinancialYear(entry)}
+                              className="rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-50"
+                            >
+                              Delete
+                            </button>
+                          ) : (
+                            <span className="text-xs text-slate-400">—</span>
+                          )}
                         </td>
                       ) : null}
                     </tr>

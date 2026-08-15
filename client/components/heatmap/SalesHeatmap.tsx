@@ -58,9 +58,11 @@ export function SalesHeatmap({ areaStats, financialYear }: SalesHeatmapProps) {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-start justify-start gap-6">
+      <div className="flex min-w-0 items-start justify-start gap-4 xl:gap-6">
         <ChhattisgarhMap areaStats={areaStats} financialYear={financialYear} />
-        <HeatmapSideCharts />
+        <div className="min-w-[320px] flex-1">
+          <HeatmapSideCharts />
+        </div>
       </div>
 
       <section className="rounded-2xl border border-slate-200 bg-white p-5">

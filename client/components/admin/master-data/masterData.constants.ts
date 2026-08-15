@@ -57,7 +57,7 @@ export const MASTER_DATA_CATEGORIES: MasterDataCategory[] = [
   {
     id: "financialYears",
     label: "Financial Years",
-    description: "FY codes and display labels",
+    description: "FY codes and display labels. Future FY entries can be deleted.",
     kind: "financialYear",
   },
   {

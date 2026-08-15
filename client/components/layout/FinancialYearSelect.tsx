@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { AppIcon } from "@/components/AppIcon";
 import {
   fetchFinancialYearStats,
@@ -8,14 +8,20 @@ import {
   fetchSalesTargets,
   setSelectedFinancialYear,
 } from "@/features/surgery/surgerySlice";
-import { getFinancialYearOptions } from "@/lib/financial-year";
+import { getFinancialYearOptionsFromMasterData } from "@/lib/master-data.utils";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 
 export function FinancialYearSelect() {
   const dispatch = useAppDispatch();
-  const options = getFinancialYearOptions();
+  const masterDataRecord = useAppSelector((state) => state.masterData.record);
+  const masterDataStatus = useAppSelector((state) => state.masterData.status);
   const { selectedFinancialYear, status } = useAppSelector(
     (state) => state.surgery,
+  );
+
+  const options = useMemo(
+    () => getFinancialYearOptionsFromMasterData(masterDataRecord),
+    [masterDataRecord],
   );
 
   useEffect(() => {
@@ -23,6 +29,10 @@ export function FinancialYearSelect() {
   }, [dispatch]);
 
   useEffect(() => {
+    if (!selectedFinancialYear) {
+      return;
+    }
+
     dispatch(
       fetchFinancialYearStats({ financialYear: selectedFinancialYear }),
     );
@@ -34,6 +44,10 @@ export function FinancialYearSelect() {
   const handleChange = (financialYear: string) => {
     dispatch(setSelectedFinancialYear(financialYear));
   };
+
+  const isLoading =
+    status === "loading" ||
+    (masterDataStatus === "loading" && options.length === 0);
 
   return (
     <div className="relative">
@@ -50,7 +64,7 @@ export function FinancialYearSelect() {
         id="financial-year"
         value={selectedFinancialYear}
         onChange={(event) => handleChange(event.target.value)}
-        disabled={status === "loading"}
+        disabled={isLoading}
         className="h-10 min-w-[132px] appearance-none rounded-full border border-indigo-200 bg-indigo-50 py-2 pl-10 pr-10 text-sm font-medium text-indigo-700 outline-none transition hover:border-indigo-300 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 disabled:cursor-not-allowed disabled:opacity-70"
       >
         {options.map((option) => (

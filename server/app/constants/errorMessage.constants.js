@@ -41,9 +41,20 @@ module.exports = {
   INVALID_MASTER_DATA_INDEX: "Invalid master data entry index.",
   INVALID_MASTER_DATA_QUARTER: "Quarter must be one of Q1, Q2, Q3, or Q4.",
   MASTER_DATA_DUPLICATE_ENTRY: "This entry already exists.",
+  MASTER_DATA_DELETE_NOT_ALLOWED:
+    "Deleting master data entries is only allowed for future financial years.",
+  MASTER_DATA_FY_DELETE_NOT_ALLOWED:
+    "Only financial years after the current FY can be deleted.",
+  MASTER_DATA_ENTRY_NOT_FOUND: "The selected entry was not found.",
   MISSING_MASTER_DATA_AREA: "Area name is required.",
   MASTER_DATA_CHANGE_SESSION_NOT_FOUND:
     "Master data change session not found. Please start again.",
   MASTER_DATA_OTP_SENT: "Verification code sent to your email.",
   MASTER_DATA_UPDATED: "Master data updated successfully.",
+  INVALID_SALES_ENTRY_DATE: "Enter a valid sale date.",
+  MISSING_SALES_ENTRY_AREA: "Area is required.",
+  INVALID_SALES_ENTRY_TYPE: "Sale type must be TKR or THR.",
+  INVALID_SALES_ENTRY_PRODUCTS: "Products must be an array.",
+  SALES_ENTRY_CREATED: "Sales entry saved successfully.",
+  MISSING_MANAGER_NAME: "Manager name is required.",
 };

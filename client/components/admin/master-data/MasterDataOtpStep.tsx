@@ -110,7 +110,7 @@ export function MasterDataOtpStep({
 
       <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm">
         <p className="font-medium text-slate-700">
-          Pending change · {category.label}
+          Pending {change.mode === "delete" ? "deletion" : "change"} · {category.label}
         </p>
         <p className="mt-1 text-slate-900">
           <MasterDataEntryValueDisplay value={change.next} />

@@ -1,12 +1,16 @@
 import { apiRequest } from "@/lib/api/client";
 import { API_ROUTES } from "@/lib/api/routes";
 import type {
+  DeleteManagerSalesTargetArgs,
   FetchFinancialYearStatsArgs,
   FetchManagerSalesStatsArgs,
   FinancialYearStats,
   ManagerSalesStats,
+  ManagerSalesTargetResponse,
+  ManagerSalesTargetsResponse,
   SalesTargetResponse,
   SalesTargetsResponse,
+  UpsertManagerSalesTargetArgs,
   UpsertSalesTargetArgs,
 } from "@/features/surgery/surgery.types";
 
@@ -67,4 +71,41 @@ export async function deleteSalesTargetApi(financialYear: string) {
       method: "DELETE",
     },
   );
+}
+
+export async function fetchManagerSalesTargetsApi(financialYear: string) {
+  return apiRequest<ManagerSalesTargetsResponse>(
+    API_ROUTES.surgery.managerSalesTargets(financialYear),
+    {
+      method: "GET",
+    },
+  );
+}
+
+export async function upsertManagerSalesTargetApi({
+  financialYear,
+  managerName,
+  target,
+}: UpsertManagerSalesTargetArgs) {
+  return apiRequest<ManagerSalesTargetResponse>(
+    API_ROUTES.surgery.managerSalesTarget(financialYear),
+    {
+      method: "PUT",
+      body: JSON.stringify({ managerName, target }),
+    },
+  );
+}
+
+export async function deleteManagerSalesTargetApi({
+  financialYear,
+  managerName,
+}: DeleteManagerSalesTargetArgs) {
+  return apiRequest<{
+    success: boolean;
+    financialYear: string;
+    managerName: string;
+  }>(API_ROUTES.surgery.managerSalesTarget(financialYear), {
+    method: "DELETE",
+    body: JSON.stringify({ managerName }),
+  });
 }

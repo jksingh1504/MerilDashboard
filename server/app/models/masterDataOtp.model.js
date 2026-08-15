@@ -4,7 +4,7 @@ const Schema = mongoose.Schema;
 const PendingChangeSchema = new Schema(
   {
     categoryId: { type: String, required: true },
-    mode: { type: String, enum: ["create"], default: "create" },
+    mode: { type: String, enum: ["create", "delete"], default: "create" },
     next: { type: Schema.Types.Mixed, required: true },
   },
   { _id: false },

@@ -26,6 +26,8 @@ export type ManagerStat = {
   tkr: number;
   totalSales: number;
   areaStats: AreaStat[];
+  target: number | null;
+  achievementPercent: number | null;
 };
 
 export type ManagerSalesStats = {
@@ -79,4 +81,30 @@ export type SalesTargetResponse = {
 export type UpsertSalesTargetArgs = {
   financialYear: string;
   target: number;
+};
+
+export type ManagerSalesTargets = Record<string, number>;
+
+export type ManagerSalesTargetsResponse = {
+  success: boolean;
+  financialYear: string;
+  targets: ManagerSalesTargets;
+};
+
+export type ManagerSalesTargetResponse = {
+  success: boolean;
+  financialYear: string;
+  managerName: string;
+  target: number;
+};
+
+export type UpsertManagerSalesTargetArgs = {
+  financialYear: string;
+  managerName: string;
+  target: number;
+};
+
+export type DeleteManagerSalesTargetArgs = {
+  financialYear: string;
+  managerName: string;
 };

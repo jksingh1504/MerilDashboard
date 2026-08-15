@@ -67,8 +67,11 @@ export type MasterDataEntryValue =
   | MasterDataFinancialYear
   | MasterDataProductSlot;
 
+export type MasterDataChangeMode = "create" | "delete";
+
 export type MasterDataPendingChange = {
   categoryId: MasterDataCategoryId;
+  mode: MasterDataChangeMode;
   next: MasterDataEntryValue;
 };
 
@@ -85,7 +88,7 @@ export type MasterDataResponse = {
 
 export type MasterDataChangePayload = {
   categoryId: MasterDataCategoryId;
-  mode: "create";
+  mode: MasterDataChangeMode;
   next: MasterDataEntryValue;
 };
 

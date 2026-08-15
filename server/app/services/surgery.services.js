@@ -1,5 +1,9 @@
 const SurgeryRecord = require("../models/surgeryRecord.model");
 const {
+  getManagerSalesTargetsMapService,
+  enrichManagerStatsWithTargets,
+} = require("./managerSalesTarget.services");
+const {
   INDIA_TIMEZONE,
   parseFinancialYear,
   formatMonthKey,
@@ -212,13 +216,19 @@ async function getManagerSalesStats(financialYear) {
     manager.areaStats.sort((a, b) => b.totalSales - a.totalSales);
   }
 
+  const targetsMap = await getManagerSalesTargetsMapService(financialYear);
+  const enrichedManagerStats = enrichManagerStatsWithTargets(
+    managerStats,
+    targetsMap,
+  );
+
   return {
     financialYear,
     period: {
       from: formatDateLocal(fyStart),
       to: formatDateLocal(fyEnd),
     },
-    managerStats,
+    managerStats: enrichedManagerStats,
   };
 }
 

@@ -16,7 +16,7 @@ export function AdminGuard({ children }: AdminGuardProps) {
       <div className="flex min-h-[320px] items-center justify-center">
         <div className="flex flex-col items-center gap-3">
           <span className="h-10 w-10 animate-spin rounded-full border-4 border-indigo-200 border-t-indigo-600" />
-          <p className="text-sm text-slate-500">Loading admin access...</p>
+          <p className="text-sm text-slate-500">Checking access...</p>
         </div>
       </div>
     );
@@ -25,9 +25,10 @@ export function AdminGuard({ children }: AdminGuardProps) {
   if (profile?.userType !== "admin") {
     return (
       <div className="rounded-2xl border border-amber-200 bg-amber-50 p-8 text-center">
-        <h2 className="text-lg font-bold text-amber-900">Admin access required</h2>
+        <h2 className="text-lg font-bold text-amber-900">Administrator access required</h2>
         <p className="mt-2 text-sm text-amber-800">
-          Master data editing is restricted to administrators.
+          This page is restricted to administrators. Contact your admin if you
+          need access to sales entry, master data, or target management.
         </p>
         <Link
           href="/"

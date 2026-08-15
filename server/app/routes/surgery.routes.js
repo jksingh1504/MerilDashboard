@@ -8,8 +8,15 @@ const {
   getSalesTarget,
   upsertSalesTarget,
   deleteSalesTarget,
+  getManagerSalesTargets,
+  upsertManagerSalesTarget,
+  deleteManagerSalesTarget,
+  createSalesEntry,
 } = require("../controllers/surgery.controller");
 const { authenticate } = require("../middlewares/auth.middleware");
+const { requireAdmin } = require("../middlewares/admin.middleware");
+
+router.post("/sales", authenticate, requireAdmin, createSalesEntry);
 
 router.get(
   "/financial-year/:financialYear",
@@ -34,13 +41,35 @@ router.get(
 router.put(
   "/sales-target/:financialYear",
   authenticate,
+  requireAdmin,
   upsertSalesTarget,
 );
 
 router.delete(
   "/sales-target/:financialYear",
   authenticate,
+  requireAdmin,
   deleteSalesTarget,
+);
+
+router.get(
+  "/manager-sales-targets/:financialYear",
+  authenticate,
+  getManagerSalesTargets,
+);
+
+router.put(
+  "/manager-sales-target/:financialYear",
+  authenticate,
+  requireAdmin,
+  upsertManagerSalesTarget,
+);
+
+router.delete(
+  "/manager-sales-target/:financialYear",
+  authenticate,
+  requireAdmin,
+  deleteManagerSalesTarget,
 );
 
 module.exports = router;

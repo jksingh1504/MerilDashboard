@@ -64,22 +64,27 @@ export function MasterDataReviewPanel({
   onBack,
   onConfirm,
 }: MasterDataReviewPanelProps) {
+  const isDelete = change.mode === "delete";
   const details = renderValueDetails(change.next);
-  const isProductSlot = category.kind === "productSlot" && "slot" in change.next;
+  const isProductSlot =
+    category.kind === "productSlot" &&
+    "slot" in change.next &&
+    "entries" in change.next;
 
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <p className="text-xs font-bold uppercase tracking-wide text-indigo-600">
-            Step 2 · Review new entry
+            Step 2 · Review {isDelete ? "deletion" : "new entry"}
           </p>
           <h2 className="mt-1 text-2xl font-bold text-slate-900">
-            Confirm new entry
+            {isDelete ? "Confirm deletion" : "Confirm new entry"}
           </h2>
           <p className="mt-1 text-sm text-slate-500">
-            Review the new {category.label.toLowerCase()} entry before email
-            verification.
+            {isDelete
+              ? `Review the financial year to remove before email verification.`
+              : `Review the new ${category.label.toLowerCase()} entry before email verification.`}
           </p>
         </div>
         <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">
@@ -87,9 +92,15 @@ export function MasterDataReviewPanel({
         </span>
       </div>
 
-      <div className="mt-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-5">
+      <div
+        className={
+          isDelete
+            ? "mt-6 rounded-2xl border border-rose-200 bg-rose-50 p-5"
+            : "mt-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-5"
+        }
+      >
         <h3 className="text-sm font-bold uppercase tracking-wide text-slate-500">
-          New entry
+          {isDelete ? "Entry to delete" : "New entry"}
         </h3>
         <p className="mt-2 text-lg font-semibold text-slate-900">
           <MasterDataEntryValueDisplay value={change.next} />
@@ -110,12 +121,20 @@ export function MasterDataReviewPanel({
         ) : null}
       </div>
 
-      <p className="mt-4 rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-800">
-        {isProductSlot
-          ? "Existing product values will not be changed. These new entries will be appended to the selected slot."
-          : `Existing entries cannot be edited. This will add a new ${
-              category.label.slice(0, -1).toLowerCase() || "entry"
-            } to master data.`}
+      <p
+        className={
+          isDelete
+            ? "mt-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
+            : "mt-4 rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-800"
+        }
+      >
+        {isDelete
+          ? "This future financial year will be removed from master data. Current and past FY entries cannot be deleted."
+          : isProductSlot
+            ? "Existing product values will not be changed. These new entries will be appended to the selected slot."
+            : `Existing entries cannot be edited. This will add a new ${
+                category.label.slice(0, -1).toLowerCase() || "entry"
+              } to master data.`}
       </p>
 
       {error ? (
@@ -137,9 +156,17 @@ export function MasterDataReviewPanel({
           type="button"
           onClick={onConfirm}
           disabled={isSubmitting}
-          className="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
+          className={
+            isDelete
+              ? "rounded-xl bg-rose-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-60"
+              : "rounded-xl bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
+          }
         >
-          {isSubmitting ? "Sending code..." : "Confirm & continue to 2FA"}
+          {isSubmitting
+            ? "Sending code..."
+            : isDelete
+              ? "Confirm delete & continue to 2FA"
+              : "Confirm & continue to 2FA"}
         </button>
       </div>
     </div>

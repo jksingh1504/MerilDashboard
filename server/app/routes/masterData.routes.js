@@ -10,7 +10,7 @@ const {
 const { authenticate } = require("../middlewares/auth.middleware");
 const { requireAdmin } = require("../middlewares/admin.middleware");
 
-router.get("/", authenticate, requireAdmin, getMasterData);
+router.get("/", authenticate, getMasterData);
 router.post(
   "/change/request-otp",
   authenticate,
