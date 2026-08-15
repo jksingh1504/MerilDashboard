@@ -30,6 +30,10 @@ import { MasterDataReviewPanel } from "@/components/admin/master-data/MasterData
 import { MasterDataOtpStep } from "@/components/admin/master-data/MasterDataOtpStep";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { isFutureFinancialYear } from "@/lib/financial-year";
+import {
+  isMasterDataFinancialYear,
+  isMasterDataProductSlot,
+} from "@/lib/master-data.types";
 
 export function MasterDataAdminContent() {
   const dispatch = useAppDispatch();
@@ -376,7 +380,7 @@ export function MasterDataAdminContent() {
                       <td className="px-4 py-3 font-medium text-slate-800">
                         <MasterDataEntryValueDisplay value={entry} />
                       </td>
-                      {isProductCategory && "slot" in entry ? (
+                      {isProductCategory && isMasterDataProductSlot(entry) ? (
                         <td className="px-4 py-3 text-right">
                           <button
                             type="button"
@@ -387,7 +391,7 @@ export function MasterDataAdminContent() {
                           </button>
                         </td>
                       ) : null}
-                      {isFinancialYearCategory && "code" in entry ? (
+                      {isFinancialYearCategory && isMasterDataFinancialYear(entry) ? (
                         <td className="px-4 py-3 text-right">
                           {isFutureFinancialYear(entry.code) ? (
                             <button

@@ -20,7 +20,7 @@ type ProductEntryRow = {
 
 const PRODUCT_SLOTS = Array.from({ length: 10 }, (_, index) => `Product ${index + 1}`);
 
-function getEmptyFormState(category: MasterDataCategory) {
+function getEmptyFormState(category: MasterDataCategory): Record<string, string> {
   switch (category.kind) {
     case "area":
       return { name: "", location: "" };

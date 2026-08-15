@@ -104,3 +104,35 @@ export type MasterDataVerifyResponse = {
   record: MasterDataDocument;
   message: string;
 };
+
+export function isMasterDataProductSlot(
+  value: MasterDataEntryValue,
+): value is MasterDataProductSlot {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "slot" in value &&
+    "entries" in value
+  );
+}
+
+export function isMasterDataFinancialYear(
+  value: MasterDataEntryValue,
+): value is MasterDataFinancialYear {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "code" in value &&
+    "label" in value
+  );
+}
+
+export function isMasterDataArea(value: MasterDataEntryValue): value is MasterDataArea {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "name" in value &&
+    !("code" in value) &&
+    !("slot" in value)
+  );
+}

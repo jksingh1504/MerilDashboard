@@ -5,6 +5,7 @@ import type {
   MasterDataEntryValue,
   MasterDataPendingChange,
 } from "@/lib/master-data.types";
+import { isMasterDataProductSlot } from "@/lib/master-data.types";
 import { MasterDataEntryValueDisplay } from "@/components/admin/master-data/MasterDataEntryValueDisplay";
 
 type MasterDataReviewPanelProps = {
@@ -66,10 +67,11 @@ export function MasterDataReviewPanel({
 }: MasterDataReviewPanelProps) {
   const isDelete = change.mode === "delete";
   const details = renderValueDetails(change.next);
+  const productSlotChange = isMasterDataProductSlot(change.next)
+    ? change.next
+    : null;
   const isProductSlot =
-    category.kind === "productSlot" &&
-    "slot" in change.next &&
-    "entries" in change.next;
+    category.kind === "productSlot" && productSlotChange !== null;
 
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -113,10 +115,10 @@ export function MasterDataReviewPanel({
             </div>
           ))}
         </dl>
-        {isProductSlot ? (
+        {productSlotChange ? (
           <div className="mt-4">
             <p className="text-sm font-medium text-slate-500">New entries</p>
-            <ProductEntriesList entries={change.next.entries} />
+            <ProductEntriesList entries={productSlotChange.entries} />
           </div>
         ) : null}
       </div>
