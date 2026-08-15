@@ -17,13 +17,9 @@ import {
 } from "@/components/heatmap/heatmap.constants";
 import {
   clearSalesAchievementTarget,
-  hydrateSalesAchievementTargets,
-  setSalesAchievementTarget,
+  saveSalesAchievementTarget,
 } from "@/features/surgery/surgerySlice";
-import {
-  getSalesAchievementTarget,
-  readSalesAchievementTargets,
-} from "@/features/surgery/salesAchievement.storage";
+import { getSalesAchievementTarget } from "@/features/surgery/surgery.utils";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 
 type PieSlice = {
@@ -301,12 +297,12 @@ function ManagerShareCenterLabel({ percent }: { percent: number }) {
 
 function SetAchievementTargetButton({
   financialYear,
-  totalSales,
   currentTarget,
+  isSaving,
 }: {
   financialYear: string;
-  totalSales: number;
   currentTarget: number;
+  isSaving: boolean;
 }) {
   const dispatch = useAppDispatch();
   const [isEditing, setIsEditing] = useState(false);
@@ -316,19 +312,23 @@ function SetAchievementTargetButton({
     setInputValue(String(currentTarget));
   }, [currentTarget]);
 
-  const handleSave = () => {
+  const handleSave = async () => {
     const parsed = Number(inputValue);
     if (!Number.isFinite(parsed) || parsed <= 0) {
       return;
     }
 
-    dispatch(
-      setSalesAchievementTarget({
+    await dispatch(
+      saveSalesAchievementTarget({
         financialYear,
         target: Math.round(parsed),
       }),
-    );
+    ).unwrap();
     setIsEditing(false);
+  };
+
+  const handleReset = async () => {
+    await dispatch(clearSalesAchievementTarget(financialYear)).unwrap();
   };
 
   if (isEditing) {
@@ -345,9 +345,10 @@ function SetAchievementTargetButton({
           <button
             type="button"
             onClick={handleSave}
-            className="cursor-pointer rounded-md bg-blue-600 px-2 py-1 text-[6px] font-black text-white hover:bg-blue-700"
+            disabled={isSaving}
+            className="cursor-pointer rounded-md bg-blue-600 px-2 py-1 text-[6px] font-black text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            Save
+            {isSaving ? "Saving..." : "Save"}
           </button>
           <button
             type="button"
@@ -373,18 +374,18 @@ function SetAchievementTargetButton({
         <button
           type="button"
           onClick={() => setIsEditing(true)}
-          className="cursor-pointer rounded-md bg-blue-600 px-2 py-1 text-[6px] font-black text-white hover:bg-blue-700"
+          disabled={isSaving}
+          className="cursor-pointer rounded-md bg-blue-600 px-2 py-1 text-[6px] font-black text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
         >
           Set Target
         </button>
         <button
           type="button"
-          onClick={() => {
-            dispatch(clearSalesAchievementTarget(financialYear));
-          }}
-          className="cursor-pointer rounded-md bg-black px-2 py-1 text-[6px] font-black text-white hover:bg-slate-800"
+          onClick={handleReset}
+          disabled={isSaving}
+          className="cursor-pointer rounded-md bg-black px-2 py-1 text-[6px] font-black text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
         >
-          Reset
+          {isSaving ? "Resetting..." : "Reset"}
         </button>
       </div>
     </div>
@@ -392,15 +393,16 @@ function SetAchievementTargetButton({
 }
 
 export function HeatmapSideCharts() {
-  const dispatch = useAppDispatch();
-  const { stats, managerStats, managerStatsStatus, selectedFinancialYear, salesAchievementTargets } =
-    useAppSelector((state) => state.surgery);
+  const {
+    stats,
+    managerStats,
+    managerStatsStatus,
+    selectedFinancialYear,
+    salesAchievementTargets,
+    salesTargetMutationStatus,
+  } = useAppSelector((state) => state.surgery);
   const [selectedManagerIndex, setSelectedManagerIndex] = useState(0);
   const [managerPieMode, setManagerPieMode] = useState<ManagerPieMode>("areas");
-
-  useEffect(() => {
-    dispatch(hydrateSalesAchievementTargets(readSalesAchievementTargets()));
-  }, [dispatch]);
 
   const financialYear = stats?.financialYear ?? selectedFinancialYear;
   const totalThr = stats?.summary.totalThr ?? 0;
@@ -570,8 +572,8 @@ export function HeatmapSideCharts() {
         action={
           <SetAchievementTargetButton
             financialYear={financialYear}
-            totalSales={totalSales}
             currentTarget={achievementTarget}
+            isSaving={salesTargetMutationStatus === "loading"}
           />
         }
       >

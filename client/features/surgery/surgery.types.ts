@@ -62,3 +62,21 @@ export type FinancialYearStats = {
 export type FetchFinancialYearStatsArgs = {
   financialYear: string;
 };
+
+export type SalesAchievementTargets = Record<string, number>;
+
+export type SalesTargetsResponse = {
+  success: boolean;
+  targets: SalesAchievementTargets;
+};
+
+export type SalesTargetResponse = {
+  success: boolean;
+  financialYear: string;
+  target: number | null;
+};
+
+export type UpsertSalesTargetArgs = {
+  financialYear: string;
+  target: number;
+};

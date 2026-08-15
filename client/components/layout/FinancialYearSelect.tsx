@@ -5,6 +5,7 @@ import { AppIcon } from "@/components/AppIcon";
 import {
   fetchFinancialYearStats,
   fetchManagerSalesStats,
+  fetchSalesTargets,
   setSelectedFinancialYear,
 } from "@/features/surgery/surgerySlice";
 import { getFinancialYearOptions } from "@/lib/financial-year";
@@ -16,6 +17,10 @@ export function FinancialYearSelect() {
   const { selectedFinancialYear, status } = useAppSelector(
     (state) => state.surgery,
   );
+
+  useEffect(() => {
+    dispatch(fetchSalesTargets());
+  }, [dispatch]);
 
   useEffect(() => {
     dispatch(

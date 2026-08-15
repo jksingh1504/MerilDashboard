@@ -25,4 +25,11 @@ module.exports = {
   EMAIL_ALREADY_REGISTERED: "An account with this email already exists.",
   USERNAME_ALREADY_TAKEN: "This username is already taken.",
   SIGNUP_SESSION_NOT_FOUND: "Signup session not found. Please start again.",
+  INVALID_SALES_TARGET: "Sales target must be a positive number.",
+  INVALID_FINANCIAL_YEAR: "Invalid financial year format.",
+  MASTER_DATA_NOT_FOUND: "Master data record not found.",
+  MASTER_DATA_ALREADY_EXISTS: "Master data already exists. Use PUT or PATCH to update it.",
+  INVALID_MASTER_DATA_AREAS: "Areas must be an array of names or { name, location } objects.",
+  INVALID_MASTER_DATA_FINANCIAL_YEARS: "Financial years must be an array.",
+  INVALID_MASTER_DATA_BRAND_CATALOG: "Brand catalog must be an array.",
 };

@@ -1,19 +1,17 @@
 import { createAsyncThunk, createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import {
+  deleteSalesTargetApi,
   fetchFinancialYearStatsApi,
   fetchManagerSalesStatsApi,
+  fetchSalesTargetsApi,
+  upsertSalesTargetApi,
 } from "@/features/surgery/surgeryApi";
-import {
-  readSalesAchievementTargets,
-  writeSalesAchievementTarget,
-  removeSalesAchievementTarget,
-  type SalesAchievementTargets,
-} from "@/features/surgery/salesAchievement.storage";
 import type {
   FetchFinancialYearStatsArgs,
   FetchManagerSalesStatsArgs,
   FinancialYearStats,
   ManagerSalesStats,
+  SalesAchievementTargets,
 } from "@/features/surgery/surgery.types";
 import { getCurrentFinancialYear } from "@/lib/financial-year";
 import type { RequestStatus } from "@/features/user/userSlice";
@@ -27,6 +25,10 @@ type SurgeryState = {
   error: string | null;
   managerStatsError: string | null;
   salesAchievementTargets: SalesAchievementTargets;
+  salesTargetsStatus: RequestStatus;
+  salesTargetsError: string | null;
+  salesTargetMutationStatus: RequestStatus;
+  salesTargetMutationError: string | null;
 };
 
 const initialState: SurgeryState = {
@@ -38,6 +40,10 @@ const initialState: SurgeryState = {
   error: null,
   managerStatsError: null,
   salesAchievementTargets: {},
+  salesTargetsStatus: "idle",
+  salesTargetsError: null,
+  salesTargetMutationStatus: "idle",
+  salesTargetMutationError: null,
 };
 
 export const fetchFinancialYearStats = createAsyncThunk(
@@ -70,6 +76,60 @@ export const fetchManagerSalesStats = createAsyncThunk(
   },
 );
 
+export const fetchSalesTargets = createAsyncThunk(
+  "surgery/fetchSalesTargets",
+  async (_, { rejectWithValue }) => {
+    try {
+      const response = await fetchSalesTargetsApi();
+      return response.targets;
+    } catch (error) {
+      const message =
+        error instanceof Error
+          ? error.message
+          : "Failed to fetch sales targets";
+      return rejectWithValue(message);
+    }
+  },
+);
+
+export const saveSalesAchievementTarget = createAsyncThunk(
+  "surgery/saveSalesAchievementTarget",
+  async (
+    payload: { financialYear: string; target: number },
+    { rejectWithValue },
+  ) => {
+    try {
+      const response = await upsertSalesTargetApi(payload);
+      if (response.target === null) {
+        return rejectWithValue("Failed to save sales target");
+      }
+
+      return {
+        financialYear: response.financialYear,
+        target: response.target,
+      };
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : "Failed to save sales target";
+      return rejectWithValue(message);
+    }
+  },
+);
+
+export const clearSalesAchievementTarget = createAsyncThunk(
+  "surgery/clearSalesAchievementTarget",
+  async (financialYear: string, { rejectWithValue }) => {
+    try {
+      await deleteSalesTargetApi(financialYear);
+      return financialYear;
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : "Failed to reset sales target";
+      return rejectWithValue(message);
+    }
+  },
+);
+
 const surgerySlice = createSlice({
   name: "surgery",
   initialState,
@@ -84,27 +144,6 @@ const surgerySlice = createSlice({
       state.managerStatsStatus = "idle";
       state.error = null;
       state.managerStatsError = null;
-    },
-    hydrateSalesAchievementTargets(
-      state,
-      action: PayloadAction<SalesAchievementTargets>,
-    ) {
-      state.salesAchievementTargets = action.payload;
-    },
-    setSalesAchievementTarget(
-      state,
-      action: PayloadAction<{ financialYear: string; target: number }>,
-    ) {
-      const { financialYear, target } = action.payload;
-      state.salesAchievementTargets = writeSalesAchievementTarget(
-        financialYear,
-        target,
-      );
-    },
-    clearSalesAchievementTarget(state, action: PayloadAction<string>) {
-      state.salesAchievementTargets = removeSalesAchievementTarget(
-        action.payload,
-      );
     },
   },
   extraReducers: (builder) => {
@@ -133,15 +172,47 @@ const surgerySlice = createSlice({
       .addCase(fetchManagerSalesStats.rejected, (state, action) => {
         state.managerStatsStatus = "failed";
         state.managerStatsError = action.payload as string;
+      })
+      .addCase(fetchSalesTargets.pending, (state) => {
+        state.salesTargetsStatus = "loading";
+        state.salesTargetsError = null;
+      })
+      .addCase(fetchSalesTargets.fulfilled, (state, action) => {
+        state.salesTargetsStatus = "succeeded";
+        state.salesAchievementTargets = action.payload;
+      })
+      .addCase(fetchSalesTargets.rejected, (state, action) => {
+        state.salesTargetsStatus = "failed";
+        state.salesTargetsError = action.payload as string;
+      })
+      .addCase(saveSalesAchievementTarget.pending, (state) => {
+        state.salesTargetMutationStatus = "loading";
+        state.salesTargetMutationError = null;
+      })
+      .addCase(saveSalesAchievementTarget.fulfilled, (state, action) => {
+        state.salesTargetMutationStatus = "succeeded";
+        state.salesAchievementTargets[action.payload.financialYear] =
+          action.payload.target;
+      })
+      .addCase(saveSalesAchievementTarget.rejected, (state, action) => {
+        state.salesTargetMutationStatus = "failed";
+        state.salesTargetMutationError = action.payload as string;
+      })
+      .addCase(clearSalesAchievementTarget.pending, (state) => {
+        state.salesTargetMutationStatus = "loading";
+        state.salesTargetMutationError = null;
+      })
+      .addCase(clearSalesAchievementTarget.fulfilled, (state, action) => {
+        state.salesTargetMutationStatus = "succeeded";
+        delete state.salesAchievementTargets[action.payload];
+      })
+      .addCase(clearSalesAchievementTarget.rejected, (state, action) => {
+        state.salesTargetMutationStatus = "failed";
+        state.salesTargetMutationError = action.payload as string;
       });
   },
 });
 
-export const {
-  setSelectedFinancialYear,
-  clearSurgeryStats,
-  hydrateSalesAchievementTargets,
-  setSalesAchievementTarget,
-  clearSalesAchievementTarget,
-} = surgerySlice.actions;
+export const { setSelectedFinancialYear, clearSurgeryStats } =
+  surgerySlice.actions;
 export default surgerySlice.reducer;

@@ -127,3 +127,16 @@ export function getAreaHeatRange(areaStats: AreaStat[]) {
     max: Math.max(...sales),
   };
 }
+
+export function getSalesAchievementTarget(
+  financialYear: string,
+  totalSales: number,
+  storedTargets: Record<string, number>,
+) {
+  const stored = storedTargets[financialYear];
+  if (stored === undefined || stored <= 0) {
+    return totalSales;
+  }
+
+  return stored;
+}
