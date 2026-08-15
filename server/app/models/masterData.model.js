@@ -17,10 +17,17 @@ const FinancialYearSchema = new mongoose.Schema(
   { _id: false },
 );
 
-const BrandCatalogSchema = new mongoose.Schema(
+const ProductEntrySchema = new mongoose.Schema(
   {
-    brand: { type: String, required: true },
-    products: [{ type: String }],
+    value: { type: String, required: true },
+  },
+  { _id: false },
+);
+
+const ProductSlotSchema = new mongoose.Schema(
+  {
+    slot: { type: String, required: true },
+    entries: { type: [ProductEntrySchema], default: [] },
   },
   { _id: false },
 );
@@ -38,9 +45,7 @@ const MasterDataSchema = new mongoose.Schema(
     managers: { type: [String], default: [] },
     assistedBy: { type: [String], default: [] },
     brands: { type: [String], default: [] },
-    products: { type: [String], default: [] },
-    productSlots: { type: [String], default: [] },
-    brandCatalog: { type: [BrandCatalogSchema], default: [] },
+    products: { type: [ProductSlotSchema], default: [] },
     source: {
       file: { type: String, default: "master-data.xlsx" },
       sheets: { type: [String], default: [] },

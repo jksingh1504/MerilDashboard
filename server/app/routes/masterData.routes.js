@@ -3,17 +3,31 @@ const router = Router({ caseSensitive: true });
 
 const {
   getMasterData,
-  createMasterData,
-  replaceMasterData,
-  updateMasterData,
-  deleteMasterData,
+  requestMasterDataChangeOtp,
+  resendMasterDataChangeOtp,
+  verifyMasterDataChangeOtp,
 } = require("../controllers/masterData.controller");
 const { authenticate } = require("../middlewares/auth.middleware");
+const { requireAdmin } = require("../middlewares/admin.middleware");
 
-router.get("/", authenticate, getMasterData);
-router.post("/", authenticate, createMasterData);
-router.put("/", authenticate, replaceMasterData);
-router.patch("/", authenticate, updateMasterData);
-router.delete("/", authenticate, deleteMasterData);
+router.get("/", authenticate, requireAdmin, getMasterData);
+router.post(
+  "/change/request-otp",
+  authenticate,
+  requireAdmin,
+  requestMasterDataChangeOtp,
+);
+router.post(
+  "/change/resend-otp",
+  authenticate,
+  requireAdmin,
+  resendMasterDataChangeOtp,
+);
+router.post(
+  "/change/verify-otp",
+  authenticate,
+  requireAdmin,
+  verifyMasterDataChangeOtp,
+);
 
 module.exports = router;

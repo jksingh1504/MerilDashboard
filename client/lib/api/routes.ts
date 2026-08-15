@@ -21,4 +21,10 @@ export const API_ROUTES = {
     salesTarget: (financialYear: string) =>
       `${API_PREFIX}/surgery/sales-target/${encodeURIComponent(financialYear)}`,
   },
+  masterData: {
+    root: `${API_PREFIX}/master-data`,
+    changeRequestOtp: `${API_PREFIX}/master-data/change/request-otp`,
+    changeResendOtp: `${API_PREFIX}/master-data/change/resend-otp`,
+    changeVerifyOtp: `${API_PREFIX}/master-data/change/verify-otp`,
+  },
 } as const;

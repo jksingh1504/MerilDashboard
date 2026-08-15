@@ -105,4 +105,55 @@ async function sendSignupOtpEmail({ email, otp, username }) {
   }
 }
 
-module.exports = { sendSignupOtpEmail };
+async function sendMasterDataOtpEmail({ email, otp, username, categoryLabel }) {
+  const from =
+    getEnv("SMTP_FROM") || getEnv("SMTP_USER") || "noreply@meril.local";
+  const subject = "Meril Dashboard - Master Data Change Verification";
+  const text = [
+    `Hello ${username},`,
+    "",
+    `You requested to update master data (${categoryLabel}).`,
+    "Your verification code is:",
+    otp,
+    "",
+    "This code expires in 2 minutes.",
+    "",
+    "If you did not request this change, contact an administrator immediately.",
+  ].join("\n");
+
+  const html = `
+    <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #0f172a;">
+      <p>Hello ${username},</p>
+      <p>You requested to update master data (<strong>${categoryLabel}</strong>).</p>
+      <p>Your verification code is:</p>
+      <p style="font-size: 28px; font-weight: 700; letter-spacing: 6px; color: #4f46e5;">${otp}</p>
+      <p>This code expires in <strong>2 minutes</strong>.</p>
+      <p style="color: #64748b; font-size: 13px;">If you did not request this change, contact an administrator immediately.</p>
+    </div>
+  `;
+
+  const transporter = await getMailTransporter();
+
+  if (!transporter) {
+    console.log(`[DEV] Master data OTP for ${email}: ${otp}`);
+    return { delivered: false, devMode: true };
+  }
+
+  try {
+    await transporter.sendMail({
+      from,
+      to: email,
+      subject,
+      text,
+      html,
+    });
+
+    return { delivered: true, devMode: false };
+  } catch (error) {
+    console.error("[mail] Failed to send master data OTP email:", error.message);
+    console.log(`[DEV] Master data OTP for ${email}: ${otp}`);
+    return { delivered: false, devMode: true };
+  }
+}
+
+module.exports = { sendSignupOtpEmail, sendMasterDataOtpEmail };

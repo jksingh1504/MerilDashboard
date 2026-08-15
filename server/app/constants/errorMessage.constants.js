@@ -31,5 +31,19 @@ module.exports = {
   MASTER_DATA_ALREADY_EXISTS: "Master data already exists. Use PUT or PATCH to update it.",
   INVALID_MASTER_DATA_AREAS: "Areas must be an array of names or { name, location } objects.",
   INVALID_MASTER_DATA_FINANCIAL_YEARS: "Financial years must be an array.",
-  INVALID_MASTER_DATA_BRAND_CATALOG: "Brand catalog must be an array.",
+  INVALID_MASTER_DATA_PRODUCTS: "Products must contain 10 product slots.",
+  MASTER_DATA_UPDATE_NOT_ALLOWED:
+    "Existing master data entries cannot be edited. You can only add new entries.",
+  INVALID_MASTER_DATA_PRODUCTS_CREATE:
+    "At least one new product entry is required.",
+  ADMIN_ACCESS_REQUIRED: "Administrator access is required.",
+  INVALID_MASTER_DATA_CHANGE: "Invalid master data change request.",
+  INVALID_MASTER_DATA_INDEX: "Invalid master data entry index.",
+  INVALID_MASTER_DATA_QUARTER: "Quarter must be one of Q1, Q2, Q3, or Q4.",
+  MASTER_DATA_DUPLICATE_ENTRY: "This entry already exists.",
+  MISSING_MASTER_DATA_AREA: "Area name is required.",
+  MASTER_DATA_CHANGE_SESSION_NOT_FOUND:
+    "Master data change session not found. Please start again.",
+  MASTER_DATA_OTP_SENT: "Verification code sent to your email.",
+  MASTER_DATA_UPDATED: "Master data updated successfully.",
 };

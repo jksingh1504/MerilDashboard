@@ -6,6 +6,7 @@ import { AppIcon } from "@/components/AppIcon";
 import { FinancialYearSelect } from "@/components/layout/FinancialYearSelect";
 import { UserProfileLoader } from "@/components/layout/UserProfileLoader";
 import { UserProfileMenu } from "@/components/layout/UserProfileMenu";
+import { useAppSelector } from "@/store/hooks";
 
 const navItems = [
   { label: "Dashboard", href: "/", icon: "navDashboard" as const },
@@ -15,18 +16,29 @@ const navItems = [
   { label: "Reports", href: "#", icon: "navReports" as const },
 ];
 
+const adminNavItem = {
+  label: "Master Data",
+  href: "/admin/master-data",
+  icon: "navReports" as const,
+};
+
 type DashboardShellProps = {
   children: React.ReactNode;
   title?: string;
   subtitle?: string;
+  showFinancialYearSelect?: boolean;
 };
 
 export function DashboardShell({
   children,
   title = "Surgery Dashboard",
   subtitle = "Financial year overview with monthly sales and records",
+  showFinancialYearSelect = true,
 }: DashboardShellProps) {
   const pathname = usePathname();
+  const profile = useAppSelector((state) => state.user.profile);
+  const navigationItems =
+    profile?.userType === "admin" ? [...navItems, adminNavItem] : navItems;
 
   return (
     <div className="min-h-screen bg-slate-100 text-slate-900">
@@ -44,7 +56,7 @@ export function DashboardShell({
           </div>
 
           <nav className="space-y-1">
-            {navItems.map((item) => {
+            {navigationItems.map((item) => {
               const isActive =
                 item.href !== "#" &&
                 (item.href === "/"
@@ -93,7 +105,7 @@ export function DashboardShell({
                 <p className="text-sm text-slate-500">{subtitle}</p>
               </div>
               <div className="flex items-center gap-3">
-                <FinancialYearSelect />
+                {showFinancialYearSelect ? <FinancialYearSelect /> : null}
                 <UserProfileMenu />
               </div>
             </div>

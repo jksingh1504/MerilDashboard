@@ -1,9 +1,8 @@
 const {
   getMasterDataService,
-  createMasterDataService,
-  replaceMasterDataService,
-  updateMasterDataService,
-  deleteMasterDataService,
+  requestMasterDataChangeOtpService,
+  resendMasterDataChangeOtpService,
+  verifyMasterDataChangeOtpService,
 } = require("../services/masterData.services");
 
 async function getMasterData(req, res, next) {
@@ -19,52 +18,45 @@ async function getMasterData(req, res, next) {
   }
 }
 
-async function createMasterData(req, res, next) {
+async function requestMasterDataChangeOtp(req, res, next) {
   try {
-    const record = await createMasterDataService(req.body);
+    const result = await requestMasterDataChangeOtpService(
+      req.auth.userId,
+      req.body,
+    );
 
-    return res.status(201).json({
+    return res.status(200).json({
       success: true,
-      record,
+      ...result,
     });
   } catch (error) {
     next(error);
   }
 }
 
-async function replaceMasterData(req, res, next) {
+async function resendMasterDataChangeOtp(req, res, next) {
   try {
-    const record = await replaceMasterDataService(req.body);
+    const result = await resendMasterDataChangeOtpService(req.auth.userId);
 
     return res.status(200).json({
       success: true,
-      record,
+      ...result,
     });
   } catch (error) {
     next(error);
   }
 }
 
-async function updateMasterData(req, res, next) {
+async function verifyMasterDataChangeOtp(req, res, next) {
   try {
-    const record = await updateMasterDataService(req.body);
+    const result = await verifyMasterDataChangeOtpService(
+      req.auth.userId,
+      req.body?.otp,
+    );
 
     return res.status(200).json({
       success: true,
-      record,
-    });
-  } catch (error) {
-    next(error);
-  }
-}
-
-async function deleteMasterData(req, res, next) {
-  try {
-    const record = await deleteMasterDataService();
-
-    return res.status(200).json({
-      success: true,
-      record,
+      ...result,
     });
   } catch (error) {
     next(error);
@@ -73,8 +65,7 @@ async function deleteMasterData(req, res, next) {
 
 module.exports = {
   getMasterData,
-  createMasterData,
-  replaceMasterData,
-  updateMasterData,
-  deleteMasterData,
+  requestMasterDataChangeOtp,
+  resendMasterDataChangeOtp,
+  verifyMasterDataChangeOtp,
 };
