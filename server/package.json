@@ -12,10 +12,6 @@
     "seed:prod": "node script.js --env=.env.prod",
     "seed:master-data": "node seed-master-data.js",
     "seed:master-data:prod": "node seed-master-data.js --env=.env.prod",
-    "scrape:products": "node scrapProductList.js",
-    "scrape:products:view": "node scrapProductList.js --serve",
-    "import:scraped-products": "node import-scraped-products.js",
-    "import:scraped-products:prod": "node import-scraped-products.js --env=.env.prod",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "dependencies": {
