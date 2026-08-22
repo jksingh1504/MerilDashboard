@@ -54,7 +54,8 @@ module.exports = {
   INVALID_SALES_ENTRY_DATE: "Enter a valid sale date.",
   MISSING_SALES_ENTRY_AREA: "Area is required.",
   INVALID_SALES_ENTRY_TYPE: "Sale type must be TKR or THR.",
-  INVALID_SALES_ENTRY_PRODUCTS: "Products must be an array.",
+  INVALID_SALES_ENTRY_PRODUCTS:
+    "Products must be an array of slot selections with entries.",
   SALES_ENTRY_CREATED: "Sales entry saved successfully.",
   MISSING_MANAGER_NAME: "Manager name is required.",
 };

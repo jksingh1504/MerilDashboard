@@ -3,11 +3,12 @@
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { SearchableSelect } from "@/components/SearchableSelect";
+import { SearchableMultiSelect } from "@/components/SearchableMultiSelect";
 import type { MasterDataDocument } from "@/lib/master-data.types";
 import {
   getDefaultSalesEntryValues,
+  PRODUCT_FIELD_NAMES,
   salesEntrySchema,
-  toSalesEntryPayload,
   type SalesEntryFormValues,
 } from "@/lib/validations/sales-entry.schema";
 
@@ -17,22 +18,11 @@ type SalesEntryFormProps = {
   onReview: (values: SalesEntryFormValues) => void;
 };
 
-const PRODUCT_FIELD_NAMES = [
-  "product1",
-  "product2",
-  "product3",
-  "product4",
-  "product5",
-  "product6",
-  "product7",
-  "product8",
-  "product9",
-  "product10",
-] as const;
+type ProductFieldName = (typeof PRODUCT_FIELD_NAMES)[number];
 
 type SelectFieldName = Exclude<
   keyof SalesEntryFormValues,
-  "surgeryDate" | "surgeryType"
+  "surgeryDate" | "surgeryType" | ProductFieldName
 >;
 
 function SearchableSelectField({
@@ -191,18 +181,25 @@ export function SalesEntryForm({
           Products
         </h3>
         <p className="mt-1 text-xs text-slate-500">
-          Optional product values for Product 1 through Product 10.
+          Select one or more products for each category. Empty categories are
+          allowed.
         </p>
 
         <div className="mt-4 grid gap-4 md:grid-cols-2">
           {PRODUCT_FIELD_NAMES.map((fieldName, index) => (
-            <SearchableSelectField
+            <Controller
               key={fieldName}
-              label={`Product ${index + 1}`}
               name={fieldName}
               control={control}
-              options={productOptionsBySlot[index] ?? []}
-              error={errors[fieldName]?.message}
+              render={({ field }) => (
+                <SearchableMultiSelect
+                  label={`Product ${index + 1}`}
+                  values={field.value ?? []}
+                  onChange={field.onChange}
+                  options={productOptionsBySlot[index] ?? []}
+                  error={errors[fieldName]?.message}
+                />
+              )}
             />
           ))}
         </div>
@@ -228,5 +225,3 @@ export function SalesEntryForm({
     </form>
   );
 }
-
-export { toSalesEntryPayload };

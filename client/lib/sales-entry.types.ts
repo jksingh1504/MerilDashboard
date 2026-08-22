@@ -1,3 +1,12 @@
+export type SurgeryProductEntry = {
+  value: string;
+};
+
+export type SurgeryProductSlot = {
+  slot: string;
+  entries: SurgeryProductEntry[];
+};
+
 export type SalesEntryRecord = {
   id: string;
   surgeryDate: string;
@@ -12,7 +21,7 @@ export type SalesEntryRecord = {
   distributor?: string;
   manager: string;
   brand?: string;
-  products: string[];
+  products: SurgeryProductSlot[];
 };
 
 export type SalesEntryPayload = {
@@ -25,7 +34,7 @@ export type SalesEntryPayload = {
   distributor?: string;
   manager?: string;
   brand?: string;
-  products: string[];
+  products: SurgeryProductSlot[];
 };
 
 export type SalesEntryResponse = {

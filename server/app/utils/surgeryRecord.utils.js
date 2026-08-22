@@ -69,6 +69,28 @@ function getFinancialYearFromDate(date) {
   return `FY${String(fyStartYear).slice(-2)}-${String(fyStartYear + 1).slice(-2)}`;
 }
 
+const PRODUCT_COLUMNS = Array.from(
+  { length: 10 },
+  (_, index) => `Product ${index + 1}`,
+);
+
+function uniqueProductEntries(values) {
+  const seen = new Set();
+  const entries = [];
+
+  for (const value of values) {
+    const normalized = normalizeSurgeryText(value);
+    if (!normalized || seen.has(normalized)) {
+      continue;
+    }
+
+    seen.add(normalized);
+    entries.push({ value: normalized });
+  }
+
+  return entries;
+}
+
 function normalizeProducts(products) {
   if (products === undefined || products === null) {
     return [];
@@ -78,7 +100,56 @@ function normalizeProducts(products) {
     throw new AppError(errorMessages.INVALID_SALES_ENTRY_PRODUCTS, 400);
   }
 
-  return products.map((value) => normalizeSurgeryText(value)).filter(Boolean);
+  if (products.length === 0) {
+    return [];
+  }
+
+  const firstItem = products[0];
+
+  if (typeof firstItem === "string") {
+    return PRODUCT_COLUMNS.flatMap((slot, index) => {
+      const normalized = normalizeSurgeryText(products[index]);
+      if (!normalized) {
+        return [];
+      }
+
+      return [{ slot, entries: [{ value: normalized }] }];
+    });
+  }
+
+  if (typeof firstItem !== "object" || firstItem === null) {
+    throw new AppError(errorMessages.INVALID_SALES_ENTRY_PRODUCTS, 400);
+  }
+
+  const slotMap = new Map(PRODUCT_COLUMNS.map((column) => [column, []]));
+
+  for (const item of products) {
+    const slot = normalizeSurgeryText(item?.slot);
+    if (!slotMap.has(slot)) {
+      continue;
+    }
+
+    const rawEntries = Array.isArray(item.entries)
+      ? item.entries
+      : Array.isArray(item.values)
+        ? item.values
+        : [];
+
+    const entries = uniqueProductEntries(
+      rawEntries.map((entry) =>
+        typeof entry === "string" ? entry : entry?.value,
+      ),
+    );
+
+    if (entries.length > 0) {
+      slotMap.set(slot, entries);
+    }
+  }
+
+  return PRODUCT_COLUMNS.map((slot) => ({
+    slot,
+    entries: slotMap.get(slot),
+  })).filter((slot) => slot.entries.length > 0);
 }
 
 function buildSurgeryRecordFromPayload(payload = {}) {

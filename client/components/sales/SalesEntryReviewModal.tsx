@@ -1,6 +1,9 @@
 "use client";
 
-import type { SalesEntryFormValues } from "@/lib/validations/sales-entry.schema";
+import {
+  PRODUCT_FIELD_NAMES,
+  type SalesEntryFormValues,
+} from "@/lib/validations/sales-entry.schema";
 
 type SalesEntryReviewModalProps = {
   open: boolean;
@@ -10,19 +13,6 @@ type SalesEntryReviewModalProps = {
   onClose: () => void;
   onConfirm: () => void;
 };
-
-const PRODUCT_FIELD_NAMES = [
-  "product1",
-  "product2",
-  "product3",
-  "product4",
-  "product5",
-  "product6",
-  "product7",
-  "product8",
-  "product9",
-  "product10",
-] as const;
 
 function formatDisplayValue(value: string | undefined) {
   const text = value?.trim();
@@ -70,8 +60,8 @@ export function SalesEntryReviewModal({
 
   const selectedProducts = PRODUCT_FIELD_NAMES.map((fieldName, index) => ({
     label: `Product ${index + 1}`,
-    value: values[fieldName]?.trim() ?? "",
-  })).filter((product) => product.value !== "");
+    values: (values[fieldName] ?? []).map((value) => value.trim()).filter(Boolean),
+  })).filter((product) => product.values.length > 0);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4">
@@ -115,16 +105,26 @@ export function SalesEntryReviewModal({
             {selectedProducts.length === 0 ? (
               <p className="mt-2 text-sm text-slate-500">No products selected.</p>
             ) : (
-              <div className="mt-2 rounded-xl border border-slate-200 bg-white px-4 py-1">
-                <dl>
-                  {selectedProducts.map((product) => (
-                    <ReviewRow
-                      key={product.label}
-                      label={product.label}
-                      value={product.value}
-                    />
-                  ))}
-                </dl>
+              <div className="mt-2 space-y-3">
+                {selectedProducts.map((product) => (
+                  <div
+                    key={product.label}
+                    className="rounded-xl border border-slate-200 bg-white px-4 py-3"
+                  >
+                    <p className="text-sm font-semibold text-slate-800">
+                      {product.label}
+                      <span className="ml-2 text-xs font-medium text-slate-500">
+                        ({product.values.length}{" "}
+                        {product.values.length === 1 ? "item" : "items"})
+                      </span>
+                    </p>
+                    <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-700">
+                      {product.values.map((value) => (
+                        <li key={value}>{value}</li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
               </div>
             )}
           </div>

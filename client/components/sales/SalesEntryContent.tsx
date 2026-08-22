@@ -4,10 +4,8 @@ import { useState } from "react";
 import { fetchMasterData } from "@/features/master-data/masterDataSlice";
 import { createSalesEntryApi } from "@/features/sales/salesEntryApi";
 import type { SalesEntryFormValues } from "@/lib/validations/sales-entry.schema";
-import {
-  SalesEntryForm,
-  toSalesEntryPayload,
-} from "@/components/sales/SalesEntryForm";
+import { toSalesEntryPayload } from "@/lib/validations/sales-entry.schema";
+import { SalesEntryForm } from "@/components/sales/SalesEntryForm";
 import { SalesEntryReviewModal } from "@/components/sales/SalesEntryReviewModal";
 import { Toast } from "@/components/layout/Toast";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";

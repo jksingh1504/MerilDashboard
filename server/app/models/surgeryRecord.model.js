@@ -2,6 +2,21 @@ const mongoose = require("mongoose");
 const { commonTransform } = require("../constants/models.constants");
 const Schema = mongoose.Schema;
 
+const SurgeryProductEntrySchema = new Schema(
+  {
+    value: { type: String, required: true },
+  },
+  { _id: false },
+);
+
+const SurgeryProductSlotSchema = new Schema(
+  {
+    slot: { type: String, required: true },
+    entries: { type: [SurgeryProductEntrySchema], default: [] },
+  },
+  { _id: false },
+);
+
 const SurgeryRecordSchema = new Schema(
   {
     surgeryDate: { type: Date, required: true },
@@ -16,7 +31,7 @@ const SurgeryRecordSchema = new Schema(
     distributor: { type: String },
     manager: { type: String, default: "" },
     brand: { type: String },
-    products: [{ type: String }],
+    products: { type: [SurgeryProductSlotSchema], default: [] },
   },
   commonTransform,
 );
