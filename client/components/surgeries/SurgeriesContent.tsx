@@ -6,6 +6,7 @@ import { Toast } from "@/components/layout/Toast";
 import { SurgeryRecordEditModal } from "@/components/surgeries/SurgeryRecordEditModal";
 import { SurgeryRecordsTable } from "@/components/surgeries/SurgeryRecordsTable";
 import { fetchSurgeryRecordsApi } from "@/features/surgery/surgeryRecordsApi";
+import { downloadSurgeryRecordsExportApi } from "@/features/surgery/surgeryRecordsExportApi";
 import { isAdminUser } from "@/lib/auth.utils";
 import type {
   SurgeryRecordListItem,
@@ -42,6 +43,8 @@ export function SurgeriesContent() {
   const [editingRecord, setEditingRecord] = useState<SurgeryRecordListItem | null>(
     null,
   );
+  const [isExporting, setIsExporting] = useState(false);
+  const [exportError, setExportError] = useState<string | null>(null);
 
   const [page, setPage] = useState(1);
   const [searchInput, setSearchInput] = useState("");
@@ -114,6 +117,28 @@ export function SurgeriesContent() {
     void loadRecords();
   };
 
+  const handleDownloadExport = async () => {
+    setExportError(null);
+    setIsExporting(true);
+
+    try {
+      await downloadSurgeryRecordsExportApi({
+        financialYear: selectedFinancialYear,
+        search: searchQuery,
+        surgeryType,
+        area,
+      });
+    } catch (downloadError) {
+      setExportError(
+        downloadError instanceof Error
+          ? downloadError.message
+          : "Failed to download surgery records",
+      );
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <Toast
@@ -130,18 +155,39 @@ export function SurgeriesContent() {
             {selectedFinancialYear}
           </p>
         </div>
-        {!canUpdate ? (
-          <div className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-600">
-            <AppIcon name="navReports" width={16} height={16} />
-            Read-only view
-          </div>
-        ) : (
-          <div className="inline-flex items-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2 text-sm text-indigo-700">
-            <AppIcon name="navSurgeries" width={16} height={16} />
-            Admin — click Edit on a row to update
-          </div>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => void handleDownloadExport()}
+            disabled={isExporting || status === "loading"}
+            className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {isExporting ? (
+              <span className="h-4 w-4 animate-spin rounded-full border-2 border-emerald-200 border-t-emerald-600" />
+            ) : (
+              <AppIcon name="actionExport" width={16} height={16} />
+            )}
+            {isExporting ? "Preparing Excel..." : "Download Excel"}
+          </button>
+          {!canUpdate ? (
+            <div className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-600">
+              <AppIcon name="navReports" width={16} height={16} />
+              Read-only view
+            </div>
+          ) : (
+            <div className="inline-flex items-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2 text-sm text-indigo-700">
+              <AppIcon name="navSurgeries" width={16} height={16} />
+              Admin — click Edit on a row to update
+            </div>
+          )}
+        </div>
       </div>
+
+      {exportError ? (
+        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+          {exportError}
+        </div>
+      ) : null}
 
       <section className="rounded-2xl border border-slate-200 bg-white p-4">
         <div className="grid gap-3 lg:grid-cols-[minmax(0,1.5fr)_repeat(2,minmax(0,0.75fr))]">

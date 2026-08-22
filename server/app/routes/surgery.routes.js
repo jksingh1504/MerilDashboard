@@ -15,6 +15,7 @@ const {
   listSurgeryRecords,
   getSurgeryRecordById,
   updateSurgeryRecord,
+  exportSurgeryRecords,
 } = require("../controllers/surgery.controller");
 const { authenticate } = require("../middlewares/auth.middleware");
 const { requireAdmin } = require("../middlewares/admin.middleware");
@@ -22,6 +23,8 @@ const { requireAdmin } = require("../middlewares/admin.middleware");
 router.post("/sales", authenticate, requireAdmin, createSalesEntry);
 
 router.get("/records", authenticate, listSurgeryRecords);
+
+router.get("/records/export", authenticate, exportSurgeryRecords);
 
 router.get("/records/:recordId", authenticate, getSurgeryRecordById);
 

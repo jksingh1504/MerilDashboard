@@ -7,6 +7,7 @@ const {
   listSurgeryRecordsService,
   getSurgeryRecordByIdService,
   updateSurgeryRecordService,
+  exportSurgeryRecordsService,
 } = require("../services/surgeryRecord.services");
 const {
   getSalesTargetsService,
@@ -257,6 +258,32 @@ async function getSurgeryRecordById(req, res, next) {
   }
 }
 
+async function exportSurgeryRecords(req, res, next) {
+  try {
+    const { buffer, filename } = await exportSurgeryRecordsService({
+      financialYear: req.query.financialYear,
+      search: req.query.search,
+      surgeryType: req.query.surgeryType,
+      area: req.query.area,
+    });
+
+    res.setHeader(
+      "Content-Type",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    );
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="${filename}"`,
+    );
+    return res.status(200).send(buffer);
+  } catch (error) {
+    if (error.statusCode === 400) {
+      return res.status(400).json({ success: false, message: error.message });
+    }
+    next(error);
+  }
+}
+
 async function updateSurgeryRecord(req, res, next) {
   try {
     const record = await updateSurgeryRecordService(
@@ -294,4 +321,5 @@ module.exports = {
   listSurgeryRecords,
   getSurgeryRecordById,
   updateSurgeryRecord,
+  exportSurgeryRecords,
 };

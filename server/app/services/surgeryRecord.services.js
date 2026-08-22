@@ -8,6 +8,7 @@ const {
   normalizeSurgeryText,
   serializeSurgeryRecord,
 } = require("../utils/surgeryRecord.utils");
+const { buildSurgeryRecordsWorkbook } = require("../utils/surgeryRecordExport.utils");
 
 const DEFAULT_PAGE = 1;
 const DEFAULT_LIMIT = 25;
@@ -171,9 +172,32 @@ async function updateSurgeryRecordService(recordId, payload) {
   return serializeSurgeryRecord(record);
 }
 
+async function exportSurgeryRecordsService(query = {}) {
+  const { fyStart, fyEnd, isEmpty } = parseFinancialYear(query.financialYear);
+
+  if (isEmpty) {
+    return buildSurgeryRecordsWorkbook([], query.financialYear);
+  }
+
+  const filter = buildRecordsFilter({
+    fyStart,
+    fyEnd,
+    search: query.search,
+    surgeryType: query.surgeryType,
+    area: query.area,
+  });
+
+  const records = await SurgeryRecord.find(filter)
+    .sort({ surgeryDate: 1, _id: 1 })
+    .lean();
+
+  return buildSurgeryRecordsWorkbook(records, query.financialYear);
+}
+
 module.exports = {
   createSalesEntryService,
   listSurgeryRecordsService,
   getSurgeryRecordByIdService,
   updateSurgeryRecordService,
+  exportSurgeryRecordsService,
 };

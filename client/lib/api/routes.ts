@@ -26,6 +26,7 @@ export const API_ROUTES = {
       `${API_PREFIX}/surgery/manager-sales-target/${encodeURIComponent(financialYear)}`,
     sales: `${API_PREFIX}/surgery/sales`,
     records: `${API_PREFIX}/surgery/records`,
+    recordsExport: `${API_PREFIX}/surgery/records/export`,
     record: (recordId: string) =>
       `${API_PREFIX}/surgery/records/${encodeURIComponent(recordId)}`,
   },

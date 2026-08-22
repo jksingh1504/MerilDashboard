@@ -39,6 +39,11 @@ export type FetchSurgeryRecordsArgs = {
   sortOrder?: "asc" | "desc";
 };
 
+export type FetchSurgeryRecordsExportArgs = Pick<
+  FetchSurgeryRecordsArgs,
+  "financialYear" | "search" | "surgeryType" | "area"
+>;
+
 export type SurgeryRecordsResponse = {
   success: boolean;
   permissions: SurgeryRecordsPermissions;
