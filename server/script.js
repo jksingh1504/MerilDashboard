@@ -31,14 +31,38 @@ function excelSerialToDate(serial) {
   return istCalendarDate(parsed.y, parsed.m, parsed.d);
 }
 
+function splitProductCellValues(value) {
+  const normalized = normalize(value);
+  if (!normalized) {
+    return [];
+  }
+
+  return normalized
+    .split(/,\s*/)
+    .map((part) => normalize(part))
+    .filter(Boolean);
+}
+
+function buildProductsFromRow(row) {
+  return PRODUCT_COLUMNS.flatMap((column) => {
+    const values = splitProductCellValues(row[column]);
+    if (values.length === 0) {
+      return [];
+    }
+
+    return [
+      {
+        slot: column,
+        entries: values.map((value) => ({ value })),
+      },
+    ];
+  });
+}
+
 function mapRow(row) {
   const tkr = Number(row.TKR) || 0;
   const thr = Number(row.THR) || 0;
   const surgeryType = tkr > 0 ? "TKR" : thr > 0 ? "THR" : null;
-
-  const products = PRODUCT_COLUMNS.map((column) => normalize(row[column])).filter(
-    Boolean,
-  );
 
   return {
     surgeryDate: excelSerialToDate(row["Surgery Date"]),
@@ -53,7 +77,7 @@ function mapRow(row) {
     distributor: normalize(row.Distributor),
     manager: normalize(row.Manager),
     brand: normalize(row.Brand),
-    products,
+    products: buildProductsFromRow(row),
   };
 }
 
@@ -85,7 +109,13 @@ async function seedSurgeryRecords() {
   await SurgeryRecord.deleteMany({});
   const inserted = await SurgeryRecord.insertMany(records);
 
+  const productSlotCount = inserted.reduce(
+    (total, record) => total + record.products.length,
+    0,
+  );
+
   console.log(`Imported ${inserted.length} surgery records into meril database.`);
+  console.log(`  product slots stored: ${productSlotCount}`);
 }
 
 seedSurgeryRecords()

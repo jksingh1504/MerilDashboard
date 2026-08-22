@@ -74,18 +74,31 @@ const PRODUCT_COLUMNS = Array.from(
   (_, index) => `Product ${index + 1}`,
 );
 
+function expandProductValues(value) {
+  const normalized = normalizeSurgeryText(value);
+  if (!normalized) {
+    return [];
+  }
+
+  return normalized
+    .split(/,\s*/)
+    .map((part) => normalizeSurgeryText(part))
+    .filter(Boolean);
+}
+
 function uniqueProductEntries(values) {
   const seen = new Set();
   const entries = [];
 
   for (const value of values) {
-    const normalized = normalizeSurgeryText(value);
-    if (!normalized || seen.has(normalized)) {
-      continue;
-    }
+    for (const part of expandProductValues(value)) {
+      if (seen.has(part)) {
+        continue;
+      }
 
-    seen.add(normalized);
-    entries.push({ value: normalized });
+      seen.add(part);
+      entries.push({ value: part });
+    }
   }
 
   return entries;
@@ -108,12 +121,13 @@ function normalizeProducts(products) {
 
   if (typeof firstItem === "string") {
     return PRODUCT_COLUMNS.flatMap((slot, index) => {
-      const normalized = normalizeSurgeryText(products[index]);
-      if (!normalized) {
+      const entries = uniqueProductEntries([products[index]]);
+
+      if (entries.length === 0) {
         return [];
       }
 
-      return [{ slot, entries: [{ value: normalized }] }];
+      return [{ slot, entries }];
     });
   }
 
