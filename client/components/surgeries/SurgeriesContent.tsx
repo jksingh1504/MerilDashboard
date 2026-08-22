@@ -1,0 +1,286 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { AppIcon } from "@/components/AppIcon";
+import { Toast } from "@/components/layout/Toast";
+import { SurgeryRecordEditModal } from "@/components/surgeries/SurgeryRecordEditModal";
+import { SurgeryRecordsTable } from "@/components/surgeries/SurgeryRecordsTable";
+import { fetchSurgeryRecordsApi } from "@/features/surgery/surgeryRecordsApi";
+import { isAdminUser } from "@/lib/auth.utils";
+import type {
+  SurgeryRecordListItem,
+  SurgeryRecordsPagination,
+  SurgeryRecordsPermissions,
+} from "@/lib/surgery-records.types";
+import { useAppSelector } from "@/store/hooks";
+
+const PAGE_SIZE = 25;
+
+type LoadState = "idle" | "loading" | "succeeded" | "failed";
+
+export function SurgeriesContent() {
+  const selectedFinancialYear = useAppSelector(
+    (state) => state.surgery.selectedFinancialYear,
+  );
+  const profile = useAppSelector((state) => state.user.profile);
+  const masterData = useAppSelector((state) => state.masterData.record);
+  const isAdmin = isAdminUser(profile);
+
+  const [records, setRecords] = useState<SurgeryRecordListItem[]>([]);
+  const [permissions, setPermissions] = useState<SurgeryRecordsPermissions>({
+    canUpdate: false,
+  });
+  const [pagination, setPagination] = useState<SurgeryRecordsPagination>({
+    page: 1,
+    limit: PAGE_SIZE,
+    total: 0,
+    totalPages: 0,
+  });
+  const [status, setStatus] = useState<LoadState>("idle");
+  const [error, setError] = useState<string | null>(null);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [editingRecord, setEditingRecord] = useState<SurgeryRecordListItem | null>(
+    null,
+  );
+
+  const [page, setPage] = useState(1);
+  const [searchInput, setSearchInput] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [surgeryType, setSurgeryType] = useState<"" | "TKR" | "THR">("");
+  const [area, setArea] = useState("");
+
+  const areaOptions = useMemo(
+    () => masterData?.areas.map((entry) => entry.name) ?? [],
+    [masterData?.areas],
+  );
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setSearchQuery(searchInput.trim());
+      setPage(1);
+    }, 300);
+
+    return () => window.clearTimeout(timer);
+  }, [searchInput]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [selectedFinancialYear, surgeryType, area]);
+
+  const loadRecords = useCallback(async () => {
+    setStatus("loading");
+    setError(null);
+
+    try {
+      const response = await fetchSurgeryRecordsApi({
+        financialYear: selectedFinancialYear,
+        page,
+        limit: PAGE_SIZE,
+        search: searchQuery,
+        surgeryType,
+        area,
+        sortBy: "surgeryDate",
+        sortOrder: "desc",
+      });
+
+      setRecords(response.records);
+      setPermissions(response.permissions);
+      setPagination(response.pagination);
+      setStatus("succeeded");
+    } catch (loadError) {
+      const message =
+        loadError instanceof Error
+          ? loadError.message
+          : "Failed to load surgery records";
+      setError(message);
+      setStatus("failed");
+    }
+  }, [area, page, searchQuery, selectedFinancialYear, surgeryType]);
+
+  useEffect(() => {
+    void loadRecords();
+  }, [loadRecords]);
+
+  const canUpdate = permissions.canUpdate && isAdmin;
+  const showingFrom =
+    pagination.total === 0 ? 0 : (pagination.page - 1) * pagination.limit + 1;
+  const showingTo = Math.min(
+    pagination.page * pagination.limit,
+    pagination.total,
+  );
+
+  const handleRecordUpdated = (message: string) => {
+    setSuccessMessage(message);
+    void loadRecords();
+  };
+
+  return (
+    <div className="space-y-6">
+      <Toast
+        message={successMessage}
+        variant="success"
+        title="Success"
+        onDismiss={() => setSuccessMessage(null)}
+      />
+
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <p className="text-sm text-slate-500">
+            {pagination.total.toLocaleString("en-IN")} records for{" "}
+            {selectedFinancialYear}
+          </p>
+        </div>
+        {!canUpdate ? (
+          <div className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-600">
+            <AppIcon name="navReports" width={16} height={16} />
+            Read-only view
+          </div>
+        ) : (
+          <div className="inline-flex items-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2 text-sm text-indigo-700">
+            <AppIcon name="navSurgeries" width={16} height={16} />
+            Admin — click Edit on a row to update
+          </div>
+        )}
+      </div>
+
+      <section className="rounded-2xl border border-slate-200 bg-white p-4">
+        <div className="grid gap-3 lg:grid-cols-[minmax(0,1.5fr)_repeat(2,minmax(0,0.75fr))]">
+          <label className="block">
+            <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">
+              Search
+            </span>
+            <div className="relative">
+              <AppIcon
+                name="navReports"
+                width={16}
+                height={16}
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+              />
+              <input
+                type="search"
+                value={searchInput}
+                onChange={(event) => setSearchInput(event.target.value)}
+                placeholder="Surgeon, hospital, area, manager..."
+                className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-3 text-sm text-slate-900 outline-none transition focus:border-indigo-300 focus:ring-2 focus:ring-indigo-100"
+              />
+            </div>
+          </label>
+
+          <label className="block">
+            <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">
+              Surgery type
+            </span>
+            <select
+              value={surgeryType}
+              onChange={(event) =>
+                setSurgeryType(event.target.value as "" | "TKR" | "THR")
+              }
+              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-indigo-300 focus:ring-2 focus:ring-indigo-100"
+            >
+              <option value="">All types</option>
+              <option value="TKR">TKR</option>
+              <option value="THR">THR</option>
+            </select>
+          </label>
+
+          <label className="block">
+            <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">
+              Area
+            </span>
+            <select
+              value={area}
+              onChange={(event) => setArea(event.target.value)}
+              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-indigo-300 focus:ring-2 focus:ring-indigo-100"
+            >
+              <option value="">All areas</option>
+              {areaOptions.map((option) => (
+                <option key={option} value={option}>
+                  {option}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+      </section>
+
+      {status === "failed" ? (
+        <div className="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-center">
+          <p className="text-sm font-semibold text-rose-700">
+            Failed to load surgery records
+          </p>
+          <p className="mt-1 text-sm text-rose-600">{error}</p>
+          <button
+            type="button"
+            onClick={() => void loadRecords()}
+            className="mt-4 rounded-xl bg-rose-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-rose-700"
+          >
+            Retry
+          </button>
+        </div>
+      ) : (
+        <>
+          {status === "loading" && records.length > 0 ? (
+            <div className="flex items-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2 text-sm text-indigo-700">
+              <span className="h-4 w-4 animate-spin rounded-full border-2 border-indigo-300 border-t-indigo-600" />
+              Updating records...
+            </div>
+          ) : null}
+
+          <SurgeryRecordsTable
+            records={records}
+            canUpdate={canUpdate}
+            isLoading={status === "loading"}
+            onEditRecord={canUpdate ? setEditingRecord : undefined}
+          />
+
+          {pagination.totalPages > 1 ? (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3">
+              <p className="text-sm text-slate-500">
+                Showing {showingFrom.toLocaleString("en-IN")}–
+                {showingTo.toLocaleString("en-IN")} of{" "}
+                {pagination.total.toLocaleString("en-IN")}
+              </p>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setPage((current) => Math.max(1, current - 1))}
+                  disabled={page <= 1 || status === "loading"}
+                  className="rounded-xl border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  Previous
+                </button>
+                <span className="px-2 text-sm text-slate-600">
+                  Page {pagination.page} of {pagination.totalPages}
+                </span>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setPage((current) =>
+                      Math.min(pagination.totalPages, current + 1),
+                    )
+                  }
+                  disabled={
+                    page >= pagination.totalPages || status === "loading"
+                  }
+                  className="rounded-xl border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  Next
+                </button>
+              </div>
+            </div>
+          ) : null}
+        </>
+      )}
+
+      {masterData && editingRecord ? (
+        <SurgeryRecordEditModal
+          open={Boolean(editingRecord)}
+          record={editingRecord}
+          masterData={masterData}
+          onClose={() => setEditingRecord(null)}
+          onUpdated={handleRecordUpdated}
+        />
+      ) : null}
+    </div>
+  );
+}

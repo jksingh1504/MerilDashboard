@@ -15,6 +15,8 @@
   "actionSearch": "mdi:magnify",
   "actionFilter": "mdi:filter-variant",
   "actionExport": "mdi:download-outline",
+  "actionView": "mdi:eye-outline",
+  "actionBack": "mdi:arrow-left",
   "badgeThr": "mdi:alpha-t-circle-outline",
   "badgeTkr": "mdi:alpha-k-circle-outline",
   "fyDropdown": "mdi:calendar-range-outline",

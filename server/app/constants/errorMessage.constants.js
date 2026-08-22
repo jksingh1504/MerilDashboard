@@ -57,5 +57,8 @@ module.exports = {
   INVALID_SALES_ENTRY_PRODUCTS:
     "Products must be an array of slot selections with entries.",
   SALES_ENTRY_CREATED: "Sales entry saved successfully.",
+  SALES_ENTRY_UPDATED: "Surgery record updated successfully.",
   MISSING_MANAGER_NAME: "Manager name is required.",
+  SURGERY_RECORD_NOT_FOUND: "Surgery record not found.",
+  INVALID_SURGERY_RECORD_ID: "Invalid surgery record id.",
 };

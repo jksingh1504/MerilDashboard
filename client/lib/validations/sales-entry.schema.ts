@@ -97,3 +97,48 @@ export function getDefaultSalesEntryValues(): SalesEntryFormValues {
     product10: [],
   };
 }
+
+type SurgeryRecordLike = {
+  surgeryDate: string;
+  surgeryType: "TKR" | "THR";
+  area: string;
+  surgeon?: string;
+  hospital?: string;
+  assistedBy?: string;
+  distributor?: string;
+  manager?: string;
+  brand?: string;
+  products: Array<{
+    slot: string;
+    entries: Array<{ value: string }>;
+  }>;
+};
+
+export function fromSurgeryRecordToFormValues(
+  record: SurgeryRecordLike,
+): SalesEntryFormValues {
+  const values = getDefaultSalesEntryValues();
+
+  values.surgeryDate = record.surgeryDate;
+  values.surgeryType = record.surgeryType;
+  values.area = record.area;
+  values.surgeon = record.surgeon ?? "";
+  values.hospital = record.hospital ?? "";
+  values.assistedBy = record.assistedBy ?? "";
+  values.distributor = record.distributor ?? "";
+  values.manager = record.manager ?? "";
+  values.brand = record.brand ?? "";
+
+  for (const slot of record.products) {
+    const slotIndex = PRODUCT_SLOTS.indexOf(slot.slot);
+    if (slotIndex === -1) {
+      continue;
+    }
+
+    values[PRODUCT_FIELD_NAMES[slotIndex]] = slot.entries
+      .map((entry) => entry.value.trim())
+      .filter(Boolean);
+  }
+
+  return values;
+}

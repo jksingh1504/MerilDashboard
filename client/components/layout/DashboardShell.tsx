@@ -13,7 +13,7 @@ import { isAdminUser } from "@/lib/auth.utils";
 const navItems = [
   { label: "Dashboard", href: "/", icon: "navDashboard" as const },
   { label: "Sales Heatmap", href: "/heatmap", icon: "navHeatmap" as const },
-  { label: "Surgeries", href: "#", icon: "navSurgeries" as const },
+  { label: "Surgeries", href: "/surgeries", icon: "navSurgeries" as const },
   { label: "Doctors", href: "/doctors", icon: "navDoctors" as const },
   { label: "Reports", href: "#", icon: "navReports" as const },
 ];

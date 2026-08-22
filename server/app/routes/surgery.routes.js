@@ -12,11 +12,25 @@ const {
   upsertManagerSalesTarget,
   deleteManagerSalesTarget,
   createSalesEntry,
+  listSurgeryRecords,
+  getSurgeryRecordById,
+  updateSurgeryRecord,
 } = require("../controllers/surgery.controller");
 const { authenticate } = require("../middlewares/auth.middleware");
 const { requireAdmin } = require("../middlewares/admin.middleware");
 
 router.post("/sales", authenticate, requireAdmin, createSalesEntry);
+
+router.get("/records", authenticate, listSurgeryRecords);
+
+router.get("/records/:recordId", authenticate, getSurgeryRecordById);
+
+router.put(
+  "/records/:recordId",
+  authenticate,
+  requireAdmin,
+  updateSurgeryRecord,
+);
 
 router.get(
   "/financial-year/:financialYear",

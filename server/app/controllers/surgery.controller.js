@@ -2,7 +2,12 @@ const {
   getFinancialYearStatsService,
   getManagerSalesStatsService,
 } = require("../services/surgery.services");
-const { createSalesEntryService } = require("../services/surgeryRecord.services");
+const {
+  createSalesEntryService,
+  listSurgeryRecordsService,
+  getSurgeryRecordByIdService,
+  updateSurgeryRecordService,
+} = require("../services/surgeryRecord.services");
 const {
   getSalesTargetsService,
   getSalesTargetByFinancialYearService,
@@ -202,6 +207,79 @@ async function deleteManagerSalesTarget(req, res, next) {
   }
 }
 
+async function listSurgeryRecords(req, res, next) {
+  try {
+    const data = await listSurgeryRecordsService({
+      financialYear: req.query.financialYear,
+      page: req.query.page,
+      limit: req.query.limit,
+      search: req.query.search,
+      surgeryType: req.query.surgeryType,
+      area: req.query.area,
+      sortBy: req.query.sortBy,
+      sortOrder: req.query.sortOrder,
+    });
+
+    return res.status(200).json({
+      success: true,
+      permissions: {
+        canUpdate: req.auth?.userType === "admin",
+      },
+      ...data,
+    });
+  } catch (error) {
+    if (error.statusCode === 400) {
+      return res.status(400).json({ success: false, message: error.message });
+    }
+    next(error);
+  }
+}
+
+async function getSurgeryRecordById(req, res, next) {
+  try {
+    const record = await getSurgeryRecordByIdService(req.params.recordId);
+
+    return res.status(200).json({
+      success: true,
+      permissions: {
+        canUpdate: req.auth?.userType === "admin",
+      },
+      record,
+    });
+  } catch (error) {
+    if (error instanceof AppError) {
+      return res.status(error.statusCode).json({
+        success: false,
+        message: error.message,
+      });
+    }
+    next(error);
+  }
+}
+
+async function updateSurgeryRecord(req, res, next) {
+  try {
+    const record = await updateSurgeryRecordService(
+      req.params.recordId,
+      req.body,
+    );
+
+    return res.status(200).json({
+      success: true,
+      record,
+      message: errorMessages.SALES_ENTRY_UPDATED,
+    });
+  } catch (error) {
+    if (error instanceof AppError) {
+      return res.status(error.statusCode).json({
+        success: false,
+        message: error.message,
+      });
+    }
+    next(error);
+  }
+}
+
 module.exports = {
   createSalesEntry,
   getFinancialYearStats,
@@ -213,4 +291,7 @@ module.exports = {
   getManagerSalesTargets,
   upsertManagerSalesTarget,
   deleteManagerSalesTarget,
+  listSurgeryRecords,
+  getSurgeryRecordById,
+  updateSurgeryRecord,
 };

@@ -3,6 +3,7 @@ const errorMessages = require("../constants/errorMessage.constants");
 const {
   istCalendarDate,
   getIstDateParts,
+  formatDateInIst,
 } = require("./istDate.utils");
 
 function normalizeSurgeryText(value) {
@@ -201,7 +202,29 @@ function buildSurgeryRecordFromPayload(payload = {}) {
   };
 }
 
+function serializeSurgeryRecord(record) {
+  const source = record?.toJSON ? record.toJSON() : record;
+
+  return {
+    id: String(source.id ?? source._id),
+    surgeryDate: formatDateInIst(source.surgeryDate),
+    month: source.month ? formatDateInIst(source.month) : undefined,
+    quarter: source.quarter,
+    financialYear: source.financialYear,
+    surgeon: source.surgeon ?? "",
+    hospital: source.hospital ?? "",
+    surgeryType: source.surgeryType,
+    area: source.area,
+    assistedBy: source.assistedBy ?? "",
+    distributor: source.distributor ?? "",
+    manager: source.manager ?? "",
+    brand: source.brand ?? "",
+    products: Array.isArray(source.products) ? source.products : [],
+  };
+}
+
 module.exports = {
   buildSurgeryRecordFromPayload,
   normalizeSurgeryText,
+  serializeSurgeryRecord,
 };
