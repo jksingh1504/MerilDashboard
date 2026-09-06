@@ -3,6 +3,7 @@
 import { AppIcon } from "@/components/AppIcon";
 import { SalesBarChart } from "@/components/dashboard/SalesBarChart";
 import { StatCard } from "@/components/dashboard/StatCard";
+import { TopDoctorsBarChart } from "@/components/doctors/TopDoctorsBarChart";
 import { toChartData } from "@/features/surgery/surgery.utils";
 import { fetchFinancialYearStats } from "@/features/surgery/surgerySlice";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
@@ -95,6 +96,12 @@ export function DashboardContent() {
         financialYear={stats.financialYear}
         periodLabel={periodLabel}
       />
+
+      <TopDoctorsBarChart
+        doctors={stats.doctorStats}
+        financialYear={stats.financialYear}
+        periodLabel={periodLabel}
+      />
     </div>
   );
 }
@@ -114,6 +121,12 @@ function DashboardSkeleton() {
         <div className="flex items-center gap-3 text-slate-400">
           <AppIcon name="chartMonthly" width={24} height={24} />
           <span className="text-sm">Loading chart data...</span>
+        </div>
+      </div>
+      <div className="flex h-[520px] animate-pulse items-center justify-center rounded-2xl border border-slate-200 bg-white">
+        <div className="flex items-center gap-3 text-slate-400">
+          <AppIcon name="navDoctors" width={24} height={24} />
+          <span className="text-sm">Loading doctor chart...</span>
         </div>
       </div>
     </div>

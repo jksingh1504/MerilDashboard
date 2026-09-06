@@ -3,25 +3,41 @@ import type { AreaStat } from "@/features/surgery/surgery.types";
 /** Maps API `area` labels to GeoJSON `district` property names. */
 export const AREA_TO_DISTRICT: Record<string, string> = {
   "Ambikapur-Surguja": "Surguja",
+  "Baikunthpur-Koriya": "Koriya",
+  Balod: "Balod",
   "Baloda Bazar": "Baloda Bazar",
+  Balrampur: "Balrampur",
   Bemetara: "Bametara",
+  Bijapur: "Bijapur",
   Bilaspur: "Bilaspur",
   Dantewada: "Dakshin Bastar Dantewada",
   Dhamtari: "Dhamtari",
   "Durg-Bhilai": "Durg",
   Gariaband: "Gariaband",
+  // Newer district not present in GeoJSON — roll up to parent Bilaspur polygon.
+  "Gaurella-Pendra-Marwahi": "Bilaspur",
   "Jagdalpur-Bastar": "Bastar",
   "Janjgir-Champa": "Janjgir Champa",
   Jashpur: "Jashpur",
+  Kanker: "Uttar Bastar Kanker",
   "Kawardha-Kabirdham": "Kabeerdham",
   "Khairagarh-Chhuikhadan-Gandai": "Rajnandgaon",
+  Kondagaon: "Kondagaon",
   Korba: "Korba",
   "Mahasamund-Arang": "Mahasamund",
+  // Newer district not present in GeoJSON — roll up to parent Koriya polygon.
+  "Manendragarh-Chirmiri-Bharatpur": "Koriya",
+  // Exact master-data spelling includes a space after the second hyphen.
+  "Mohla-Manpur- Ambagarh Chowki": "Rajnandgaon",
   Mungeli: "Mungeli",
+  Narayanpur: "Narayanpur",
   Raigarh: "Raigarh",
   Raipur: "Raipur",
   Rajnandgaon: "Rajnandgaon",
+  // Newer district not present in GeoJSON — roll up to parent Janjgir Champa polygon.
+  Sakti: "Janjgir Champa",
   "Sarangarh-Bilaigarh": "Raigarh",
+  Sukma: "Sukma",
   Surajpur: "Surajpur",
 };
 

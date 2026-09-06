@@ -18,6 +18,49 @@ import { useAppSelector } from "@/store/hooks";
 const PAGE_SIZE = 25;
 
 type LoadState = "idle" | "loading" | "succeeded" | "failed";
+type PaginationItem = number | "ellipsis";
+
+function buildPaginationItems(
+  currentPage: number,
+  totalPages: number,
+): PaginationItem[] {
+  if (totalPages <= 7) {
+    return Array.from({ length: totalPages }, (_, index) => index + 1);
+  }
+
+  const pages = new Set<number>([1, 2, totalPages - 1, totalPages]);
+
+  for (let page = currentPage - 1; page <= currentPage + 1; page += 1) {
+    if (page >= 1 && page <= totalPages) {
+      pages.add(page);
+    }
+  }
+
+  if (currentPage <= 4) {
+    pages.add(3);
+    pages.add(4);
+    pages.add(5);
+  }
+
+  if (currentPage >= totalPages - 3) {
+    pages.add(totalPages - 4);
+    pages.add(totalPages - 3);
+    pages.add(totalPages - 2);
+  }
+
+  const sorted = [...pages].sort((left, right) => left - right);
+  const items: PaginationItem[] = [];
+
+  for (let index = 0; index < sorted.length; index += 1) {
+    const page = sorted[index];
+    if (index > 0 && page - sorted[index - 1] > 1) {
+      items.push("ellipsis");
+    }
+    items.push(page);
+  }
+
+  return items;
+}
 
 export function SurgeriesContent() {
   const selectedFinancialYear = useAppSelector(
@@ -110,6 +153,10 @@ export function SurgeriesContent() {
   const showingTo = Math.min(
     pagination.page * pagination.limit,
     pagination.total,
+  );
+  const paginationItems = buildPaginationItems(
+    pagination.page,
+    pagination.totalPages,
   );
 
   const handleRecordUpdated = (message: string) => {
@@ -286,18 +333,47 @@ export function SurgeriesContent() {
                 {showingTo.toLocaleString("en-IN")} of{" "}
                 {pagination.total.toLocaleString("en-IN")}
               </p>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-1">
                 <button
                   type="button"
                   onClick={() => setPage((current) => Math.max(1, current - 1))}
                   disabled={page <= 1 || status === "loading"}
-                  className="rounded-xl border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Previous
                 </button>
-                <span className="px-2 text-sm text-slate-600">
-                  Page {pagination.page} of {pagination.totalPages}
-                </span>
+                {paginationItems.map((item, index) => {
+                  if (item === "ellipsis") {
+                    return (
+                      <span
+                        key={`ellipsis-${index}`}
+                        className="px-1 text-xs text-slate-400"
+                        aria-hidden
+                      >
+                        …
+                      </span>
+                    );
+                  }
+
+                  const isActive = item === pagination.page;
+
+                  return (
+                    <button
+                      key={item}
+                      type="button"
+                      onClick={() => setPage(item)}
+                      disabled={status === "loading" || isActive}
+                      aria-current={isActive ? "page" : undefined}
+                      className={
+                        isActive
+                          ? "min-w-7 rounded-lg bg-indigo-600 px-2 py-1.5 text-xs font-medium text-white"
+                          : "min-w-7 rounded-lg border border-slate-200 px-2 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                      }
+                    >
+                      {item}
+                    </button>
+                  );
+                })}
                 <button
                   type="button"
                   onClick={() =>
@@ -308,7 +384,7 @@ export function SurgeriesContent() {
                   disabled={
                     page >= pagination.totalPages || status === "loading"
                   }
-                  className="rounded-xl border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Next
                 </button>
