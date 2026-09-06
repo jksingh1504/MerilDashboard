@@ -68,6 +68,18 @@ function addUniqueValue(set, value) {
   }
 }
 
+function splitProductCellValues(value) {
+  const normalized = normalizeMasterDataText(value);
+  if (!normalized || normalized === "--") {
+    return [];
+  }
+
+  return normalized
+    .split(/,\s*/)
+    .map((part) => normalizeMasterDataText(part))
+    .filter((part) => part !== "" && part !== "--");
+}
+
 function readSheetRows(workbook, sheetName) {
   const sheet = workbook.Sheets[sheetName];
   if (!sheet) {
@@ -84,12 +96,14 @@ function collectReferenceRows(workbook) {
   ];
 }
 
-function buildProducts(referenceRows) {
+function buildProducts(dropdownRows) {
   return PRODUCT_COLUMNS.map((column) => {
     const values = new Set();
 
-    for (const row of referenceRows) {
-      addUniqueValue(values, row[column]);
+    for (const row of dropdownRows) {
+      for (const value of splitProductCellValues(row[column])) {
+        values.add(value);
+      }
     }
 
     return {
@@ -124,10 +138,15 @@ function buildAreas(referenceRows, calcRows) {
 function buildMasterDataDocument(filePath) {
   const workbook = XLSX.readFile(filePath);
   const referenceRows = collectReferenceRows(workbook);
+  const dropdownRows = readSheetRows(workbook, DROPDOWN_SHEET);
   const calcRows = readSheetRows(workbook, CALC_DATA_SHEET);
 
   if (referenceRows.length === 0) {
     throw new Error(`No rows found in ${MASTER_DATA_SHEET} or ${DROPDOWN_SHEET}`);
+  }
+
+  if (dropdownRows.length === 0) {
+    throw new Error(`No rows found in ${DROPDOWN_SHEET} for product slots`);
   }
 
   const financialYearMap = new Map();
@@ -168,7 +187,7 @@ function buildMasterDataDocument(filePath) {
     managers: uniqueSorted([...managers]),
     assistedBy: uniqueSorted([...assistedBy]),
     brands: uniqueSorted([...brands]),
-    products: buildProducts(referenceRows),
+    products: buildProducts(dropdownRows),
     source: {
       file: "master-data.xlsx",
       sheets: [MASTER_DATA_SHEET, DROPDOWN_SHEET, CALC_DATA_SHEET],
@@ -198,6 +217,9 @@ async function seedMasterData() {
   console.log(`  hospitals: ${record.hospitals.length}`);
   console.log(`  brands: ${record.brands.length}`);
   console.log(`  products: ${record.products.length} slots`);
+  for (const slot of record.products) {
+    console.log(`    ${slot.slot}: ${slot.entries.length}`);
+  }
   console.log(
     `  product entries: ${record.products.reduce((total, slot) => total + slot.entries.length, 0)}`,
   );

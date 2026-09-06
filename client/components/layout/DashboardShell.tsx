@@ -14,8 +14,6 @@ const navItems = [
   { label: "Dashboard", href: "/", icon: "navDashboard" as const },
   { label: "Sales Heatmap", href: "/heatmap", icon: "navHeatmap" as const },
   { label: "Surgeries", href: "/surgeries", icon: "navSurgeries" as const },
-  { label: "Doctors", href: "/doctors", icon: "navDoctors" as const },
-  { label: "Reports", href: "#", icon: "navReports" as const },
 ];
 
 const adminNavItems = [
@@ -54,7 +52,7 @@ export function DashboardShell({
       <UserProfileLoader />
       <MasterDataLoader />
       <div className="mx-auto flex min-h-screen max-w-[1400px]">
-        <aside className="hidden w-64 shrink-0 border-r border-slate-200 bg-white p-6 lg:block">
+        <aside className="sticky top-0 hidden h-screen w-64 shrink-0 overflow-y-auto border-r border-slate-200 bg-white p-6 lg:block">
           <div className="mb-8 flex items-center gap-3">
             <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-600 text-white">
               <AppIcon name="brandLogo" width={24} height={24} />
@@ -68,24 +66,9 @@ export function DashboardShell({
           <nav className="space-y-1">
             {navigationItems.map((item) => {
               const isActive =
-                item.href !== "#" &&
-                (item.href === "/"
+                item.href === "/"
                   ? pathname === "/"
-                  : pathname.startsWith(item.href));
-
-              if (item.href === "#") {
-                return (
-                  <button
-                    key={item.label}
-                    type="button"
-                    disabled
-                    className="flex w-full cursor-not-allowed items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-400"
-                  >
-                    <AppIcon name={item.icon} width={20} height={20} />
-                    {item.label}
-                  </button>
-                );
-              }
+                  : pathname.startsWith(item.href);
 
               return (
                 <Link

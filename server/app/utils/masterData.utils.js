@@ -146,16 +146,28 @@ function normalizeFinancialYears(financialYears) {
   return [...map.values()].sort((a, b) => a.code.localeCompare(b.code));
 }
 
+function splitProductCellValues(value) {
+  const normalized = normalizeMasterDataText(
+    typeof value === "string" ? value : value?.value,
+  );
+  if (!normalized || normalized === "--") {
+    return [];
+  }
+
+  return normalized
+    .split(/,\s*/)
+    .map((part) => normalizeMasterDataText(part))
+    .filter((part) => part !== "" && part !== "--");
+}
+
 function normalizeProductEntries(entries) {
   if (!Array.isArray(entries)) {
     return [];
   }
 
-  return uniqueSorted(
-    entries.map((entry) =>
-      normalizeMasterDataText(typeof entry === "string" ? entry : entry?.value),
-    ),
-  ).map((value) => ({ value }));
+  return uniqueSorted(entries.flatMap((entry) => splitProductCellValues(entry))).map(
+    (value) => ({ value }),
+  );
 }
 
 function normalizeProducts(products) {
