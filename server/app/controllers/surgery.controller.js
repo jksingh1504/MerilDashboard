@@ -217,6 +217,7 @@ async function listSurgeryRecords(req, res, next) {
       search: req.query.search,
       surgeryType: req.query.surgeryType,
       area: req.query.area,
+      month: req.query.month,
       sortBy: req.query.sortBy,
       sortOrder: req.query.sortOrder,
     });
@@ -265,6 +266,7 @@ async function exportSurgeryRecords(req, res, next) {
       search: req.query.search,
       surgeryType: req.query.surgeryType,
       area: req.query.area,
+      month: req.query.month,
     });
 
     res.setHeader(

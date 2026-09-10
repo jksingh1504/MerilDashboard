@@ -4,6 +4,11 @@ const { AppError } = require("../utils/AppError");
 const errorMessages = require("../constants/errorMessage.constants");
 const { parseFinancialYear } = require("../utils/financialYear.utils");
 const {
+  istCalendarDate,
+  istEndOfDay,
+  daysInCalendarMonth,
+} = require("../utils/istDate.utils");
+const {
   buildSurgeryRecordFromPayload,
   normalizeSurgeryText,
   serializeSurgeryRecord,
@@ -40,15 +45,54 @@ function parsePagination(page, limit) {
   };
 }
 
+function parseMonthQuery(month) {
+  const match = String(month ?? "")
+    .trim()
+    .match(/^(\d{4})-(\d{2})$/);
+
+  if (!match) {
+    return null;
+  }
+
+  const year = Number(match[1]);
+  const monthNumber = Number(match[2]);
+
+  if (monthNumber < 1 || monthNumber > 12) {
+    return null;
+  }
+
+  return {
+    start: istCalendarDate(year, monthNumber, 1),
+    end: istEndOfDay(
+      year,
+      monthNumber,
+      daysInCalendarMonth(year, monthNumber),
+    ),
+  };
+}
+
 function buildRecordsFilter({
   fyStart,
   fyEnd,
   search,
   surgeryType,
   area,
+  month,
 }) {
+  const monthRange = parseMonthQuery(month);
+  let rangeStart = fyStart;
+  let rangeEnd = fyEnd;
+
+  if (monthRange) {
+    rangeStart = monthRange.start > fyStart ? monthRange.start : fyStart;
+    rangeEnd = monthRange.end < fyEnd ? monthRange.end : fyEnd;
+  }
+
   const filter = {
-    surgeryDate: { $gte: fyStart, $lte: fyEnd },
+    surgeryDate:
+      rangeStart <= rangeEnd
+        ? { $gte: rangeStart, $lte: rangeEnd }
+        : { $gte: fyStart, $lt: fyStart },
   };
 
   const normalizedSearch = normalizeSurgeryText(search);
@@ -120,6 +164,7 @@ async function listSurgeryRecordsService(query = {}) {
     search: query.search,
     surgeryType: query.surgeryType,
     area: query.area,
+    month: query.month,
   });
   const sort = buildRecordsSort(query.sortBy, query.sortOrder);
 
@@ -185,6 +230,7 @@ async function exportSurgeryRecordsService(query = {}) {
     search: query.search,
     surgeryType: query.surgeryType,
     area: query.area,
+    month: query.month,
   });
 
   const records = await SurgeryRecord.find(filter)

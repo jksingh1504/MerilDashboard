@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { AuthToast } from "@/components/auth/AuthToast";
 import { GuestGuard } from "@/components/auth/GuestGuard";
 import { SignupForm } from "@/components/auth/SignupForm";
-import { AppIcon } from "@/components/AppIcon";
+import { MerilBrandLogo } from "@/components/MerilBrandLogo";
 
 export const metadata: Metadata = {
   title: "Sign Up | Meril Dashboard",
@@ -18,7 +18,7 @@ export default function SignupPage() {
           <section className="relative hidden overflow-hidden bg-gradient-to-br from-indigo-600 via-violet-600 to-sky-500 p-10 text-white lg:flex lg:flex-col lg:justify-between">
             <div>
               <div className="mb-6 inline-flex items-center gap-3 rounded-2xl bg-white/10 px-4 py-3 backdrop-blur-sm">
-                <AppIcon name="brandLogo" width={24} height={24} />
+                <MerilBrandLogo size="sm" />
                 <div>
                   <p className="text-sm font-semibold">Meril Dashboard</p>
                   <p className="text-xs text-indigo-100">Secure Client Access</p>

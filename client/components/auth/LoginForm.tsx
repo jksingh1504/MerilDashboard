@@ -6,6 +6,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AppIcon } from "@/components/AppIcon";
+import { MerilBrandLogo } from "@/components/MerilBrandLogo";
 import { markAuthenticated } from "@/features/auth/authSlice";
 import { loginUser } from "@/features/user/userSlice";
 import { cn } from "@/lib/utils";
@@ -58,8 +59,8 @@ export function LoginForm() {
   return (
     <div className="w-full max-w-md">
       <div className="mb-8 text-center">
-        <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-600 text-white shadow-lg shadow-indigo-200">
-          <AppIcon name="brandLogo" width={28} height={28} />
+        <div className="mx-auto mb-4 inline-flex">
+          <MerilBrandLogo size="lg" priority />
         </div>
         <h1 className="text-2xl font-bold tracking-tight text-slate-900">
           Welcome back

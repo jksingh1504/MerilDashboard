@@ -14,6 +14,7 @@ import type {
   SurgeryRecordsPermissions,
 } from "@/lib/surgery-records.types";
 import { useAppSelector } from "@/store/hooks";
+import { getFinancialYearMonthOptions } from "@/lib/financial-year";
 
 const PAGE_SIZE = 25;
 
@@ -94,10 +95,15 @@ export function SurgeriesContent() {
   const [searchQuery, setSearchQuery] = useState("");
   const [surgeryType, setSurgeryType] = useState<"" | "TKR" | "THR">("");
   const [area, setArea] = useState("");
+  const [month, setMonth] = useState("");
 
   const areaOptions = useMemo(
     () => masterData?.areas.map((entry) => entry.name) ?? [],
     [masterData?.areas],
+  );
+  const monthOptions = useMemo(
+    () => getFinancialYearMonthOptions(selectedFinancialYear),
+    [selectedFinancialYear],
   );
 
   useEffect(() => {
@@ -111,7 +117,11 @@ export function SurgeriesContent() {
 
   useEffect(() => {
     setPage(1);
-  }, [selectedFinancialYear, surgeryType, area]);
+  }, [selectedFinancialYear, surgeryType, area, month]);
+
+  useEffect(() => {
+    setMonth("");
+  }, [selectedFinancialYear]);
 
   const loadRecords = useCallback(async () => {
     setStatus("loading");
@@ -125,6 +135,7 @@ export function SurgeriesContent() {
         search: searchQuery,
         surgeryType,
         area,
+        month,
         sortBy: "surgeryDate",
         sortOrder: "desc",
       });
@@ -141,7 +152,7 @@ export function SurgeriesContent() {
       setError(message);
       setStatus("failed");
     }
-  }, [area, page, searchQuery, selectedFinancialYear, surgeryType]);
+  }, [area, month, page, searchQuery, selectedFinancialYear, surgeryType]);
 
   useEffect(() => {
     void loadRecords();
@@ -174,6 +185,7 @@ export function SurgeriesContent() {
         search: searchQuery,
         surgeryType,
         area,
+        month,
       });
     } catch (downloadError) {
       setExportError(
@@ -200,6 +212,9 @@ export function SurgeriesContent() {
           <p className="text-sm text-slate-500">
             {pagination.total.toLocaleString("en-IN")} records for{" "}
             {selectedFinancialYear}
+            {month
+              ? ` · ${monthOptions.find((option) => option.value === month)?.label ?? month}`
+              : ""}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -237,7 +252,7 @@ export function SurgeriesContent() {
       ) : null}
 
       <section className="rounded-2xl border border-slate-200 bg-white p-4">
-        <div className="grid gap-3 lg:grid-cols-[minmax(0,1.5fr)_repeat(2,minmax(0,0.75fr))]">
+        <div className="grid gap-3 lg:grid-cols-[minmax(0,1.4fr)_repeat(3,minmax(0,0.7fr))]">
           <label className="block">
             <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">
               Search
@@ -257,6 +272,24 @@ export function SurgeriesContent() {
                 className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-3 text-sm text-slate-900 outline-none transition focus:border-indigo-300 focus:ring-2 focus:ring-indigo-100"
               />
             </div>
+          </label>
+
+          <label className="block">
+            <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">
+              Month
+            </span>
+            <select
+              value={month}
+              onChange={(event) => setMonth(event.target.value)}
+              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-indigo-300 focus:ring-2 focus:ring-indigo-100"
+            >
+              <option value="">All months</option>
+              {monthOptions.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
           </label>
 
           <label className="block">

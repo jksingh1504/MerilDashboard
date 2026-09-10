@@ -61,3 +61,45 @@ export function isFutureFinancialYear(code: string, date = new Date()): boolean 
 
   return startYear > getCurrentFyStartYear(date);
 }
+
+export type FinancialYearMonthOption = {
+  value: string;
+  label: string;
+};
+
+/** Months in the FY (Apr → Mar), stopping at the current month for the active FY. */
+export function getFinancialYearMonthOptions(
+  code: string,
+  date = new Date(),
+): FinancialYearMonthOption[] {
+  const startYear = parseFinancialYearStartYear(code);
+  if (startYear === null) {
+    return [];
+  }
+
+  const currentYear = date.getFullYear();
+  const currentMonth = date.getMonth() + 1;
+  const options: FinancialYearMonthOption[] = [];
+
+  for (let offset = 0; offset < 12; offset += 1) {
+    const calendarMonth = ((3 + offset) % 12) + 1;
+    const year = calendarMonth >= 4 ? startYear : startYear + 1;
+
+    if (
+      year > currentYear ||
+      (year === currentYear && calendarMonth > currentMonth)
+    ) {
+      break;
+    }
+
+    options.push({
+      value: `${year}-${String(calendarMonth).padStart(2, "0")}`,
+      label: new Date(year, calendarMonth - 1, 1).toLocaleString("en-IN", {
+        month: "long",
+        year: "numeric",
+      }),
+    });
+  }
+
+  return options;
+}
