@@ -52,7 +52,7 @@ export function DashboardShell({
     <div className="min-h-screen bg-slate-100 text-slate-900">
       <UserProfileLoader />
       <MasterDataLoader />
-      <div className="mx-auto flex min-h-screen max-w-[1400px]">
+      <div className="mx-auto flex min-h-screen max-w-350">
         <aside className="sticky top-0 hidden h-screen w-64 shrink-0 overflow-y-auto border-r border-slate-200 bg-white p-6 lg:block">
           <div className="mb-8 flex items-center gap-3">
             <MerilBrandLogo size="lg" priority />
