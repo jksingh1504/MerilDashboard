@@ -2,6 +2,7 @@ import { createAsyncThunk, createSlice, type PayloadAction } from "@reduxjs/tool
 import {
   deleteManagerSalesTargetApi,
   deleteSalesTargetApi,
+  fetchDistributorSalesStatsApi,
   fetchFinancialYearStatsApi,
   fetchManagerSalesStatsApi,
   fetchSalesTargetsApi,
@@ -9,8 +10,10 @@ import {
   upsertSalesTargetApi,
 } from "@/features/surgery/surgeryApi";
 import type {
+  FetchDistributorSalesStatsArgs,
   FetchFinancialYearStatsArgs,
   FetchManagerSalesStatsArgs,
+  DistributorSalesStats,
   FinancialYearStats,
   ManagerSalesStats,
   SalesAchievementTargets,
@@ -22,10 +25,13 @@ type SurgeryState = {
   selectedFinancialYear: string;
   stats: FinancialYearStats | null;
   managerStats: ManagerSalesStats | null;
+  distributorStats: DistributorSalesStats | null;
   status: RequestStatus;
   managerStatsStatus: RequestStatus;
+  distributorStatsStatus: RequestStatus;
   error: string | null;
   managerStatsError: string | null;
+  distributorStatsError: string | null;
   salesAchievementTargets: SalesAchievementTargets;
   salesTargetsStatus: RequestStatus;
   salesTargetsError: string | null;
@@ -39,10 +45,13 @@ const initialState: SurgeryState = {
   selectedFinancialYear: getCurrentFinancialYear().value,
   stats: null,
   managerStats: null,
+  distributorStats: null,
   status: "idle",
   managerStatsStatus: "idle",
+  distributorStatsStatus: "idle",
   error: null,
   managerStatsError: null,
+  distributorStatsError: null,
   salesAchievementTargets: {},
   salesTargetsStatus: "idle",
   salesTargetsError: null,
@@ -77,6 +86,21 @@ export const fetchManagerSalesStats = createAsyncThunk(
         error instanceof Error
           ? error.message
           : "Failed to fetch manager sales stats";
+      return rejectWithValue(message);
+    }
+  },
+);
+
+export const fetchDistributorSalesStats = createAsyncThunk(
+  "surgery/fetchDistributorSalesStats",
+  async (args: FetchDistributorSalesStatsArgs, { rejectWithValue }) => {
+    try {
+      return await fetchDistributorSalesStatsApi(args);
+    } catch (error) {
+      const message =
+        error instanceof Error
+          ? error.message
+          : "Failed to fetch distributor sales stats";
       return rejectWithValue(message);
     }
   },
@@ -214,10 +238,13 @@ const surgerySlice = createSlice({
     clearSurgeryStats(state) {
       state.stats = null;
       state.managerStats = null;
+      state.distributorStats = null;
       state.status = "idle";
       state.managerStatsStatus = "idle";
+      state.distributorStatsStatus = "idle";
       state.error = null;
       state.managerStatsError = null;
+      state.distributorStatsError = null;
     },
   },
   extraReducers: (builder) => {
@@ -269,6 +296,30 @@ const surgerySlice = createSlice({
 
         state.managerStatsStatus = "failed";
         state.managerStatsError = action.payload as string;
+      })
+      .addCase(fetchDistributorSalesStats.pending, (state, action) => {
+        if (action.meta.arg.financialYear !== state.selectedFinancialYear) {
+          return;
+        }
+
+        state.distributorStatsStatus = "loading";
+        state.distributorStatsError = null;
+      })
+      .addCase(fetchDistributorSalesStats.fulfilled, (state, action) => {
+        if (action.meta.arg.financialYear !== state.selectedFinancialYear) {
+          return;
+        }
+
+        state.distributorStatsStatus = "succeeded";
+        state.distributorStats = action.payload;
+      })
+      .addCase(fetchDistributorSalesStats.rejected, (state, action) => {
+        if (action.meta.arg.financialYear !== state.selectedFinancialYear) {
+          return;
+        }
+
+        state.distributorStatsStatus = "failed";
+        state.distributorStatsError = action.payload as string;
       })
       .addCase(fetchSalesTargets.pending, (state) => {
         state.salesTargetsStatus = "loading";

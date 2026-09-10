@@ -232,7 +232,91 @@ async function getManagerSalesStats(financialYear) {
   };
 }
 
+async function getDistributorSalesStats(financialYear) {
+  const { fyStart, fyEnd, isEmpty } = parseFinancialYear(financialYear);
+
+  if (isEmpty) {
+    return {
+      financialYear,
+      period: { from: null, to: null },
+      summary: { totalThr: 0, totalTkr: 0, totalSales: 0 },
+      distributorStats: [],
+    };
+  }
+
+  const matchStage = {
+    surgeryDate: { $gte: fyStart, $lte: fyEnd },
+  };
+
+  const [summaryAgg, distributorAgg] = await Promise.all([
+    SurgeryRecord.aggregate([
+      { $match: matchStage },
+      {
+        $group: {
+          _id: null,
+          thr: {
+            $sum: { $cond: [{ $eq: ["$surgeryType", "THR"] }, 1, 0] },
+          },
+          tkr: {
+            $sum: { $cond: [{ $eq: ["$surgeryType", "TKR"] }, 1, 0] },
+          },
+          totalSales: { $sum: 1 },
+        },
+      },
+    ]),
+    SurgeryRecord.aggregate([
+      {
+        $match: {
+          ...matchStage,
+          distributor: { $nin: ["", null] },
+        },
+      },
+      {
+        $group: {
+          _id: "$distributor",
+          thr: {
+            $sum: { $cond: [{ $eq: ["$surgeryType", "THR"] }, 1, 0] },
+          },
+          tkr: {
+            $sum: { $cond: [{ $eq: ["$surgeryType", "TKR"] }, 1, 0] },
+          },
+          totalSales: { $sum: 1 },
+        },
+      },
+      { $sort: { totalSales: -1, _id: 1 } },
+    ]),
+  ]);
+
+  const summaryRow = summaryAgg[0] ?? {
+    thr: 0,
+    tkr: 0,
+    totalSales: 0,
+  };
+
+  const distributorStats = distributorAgg.map((row) => ({
+    distributorName: row._id,
+    thr: row.thr,
+    tkr: row.tkr,
+    totalSales: row.totalSales,
+  }));
+
+  return {
+    financialYear,
+    period: {
+      from: formatDateLocal(fyStart),
+      to: formatDateLocal(fyEnd),
+    },
+    summary: {
+      totalThr: summaryRow.thr,
+      totalTkr: summaryRow.tkr,
+      totalSales: summaryRow.totalSales,
+    },
+    distributorStats,
+  };
+}
+
 module.exports = {
   getFinancialYearStatsService: getFinancialYearStats,
   getManagerSalesStatsService: getManagerSalesStats,
+  getDistributorSalesStatsService: getDistributorSalesStats,
 };

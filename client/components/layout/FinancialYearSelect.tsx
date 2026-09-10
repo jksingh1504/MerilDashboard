@@ -5,6 +5,7 @@ import { AppIcon } from "@/components/AppIcon";
 import {
   fetchFinancialYearStats,
   fetchManagerSalesStats,
+  fetchDistributorSalesStats,
   fetchSalesTargets,
   setSelectedFinancialYear,
 } from "@/features/surgery/surgerySlice";
@@ -38,6 +39,9 @@ export function FinancialYearSelect() {
     );
     dispatch(
       fetchManagerSalesStats({ financialYear: selectedFinancialYear }),
+    );
+    dispatch(
+      fetchDistributorSalesStats({ financialYear: selectedFinancialYear }),
     );
   }, [dispatch, selectedFinancialYear]);
 

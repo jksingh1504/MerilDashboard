@@ -13,6 +13,7 @@ import {
   getHeatColorFromScale,
 } from "@/features/surgery/surgery.utils";
 import { HeatmapSideCharts } from "@/components/heatmap/HeatmapSideCharts";
+import { HeatmapRankingPieCharts } from "@/components/heatmap/HeatmapRankingPieCharts";
 import { MAP_HEIGHT, MAP_WIDTH } from "@/components/heatmap/heatmap.constants";
 
 const ChhattisgarhMap = dynamic(
@@ -64,6 +65,8 @@ export function SalesHeatmap({ areaStats, financialYear }: SalesHeatmapProps) {
           <HeatmapSideCharts />
         </div>
       </div>
+
+      <HeatmapRankingPieCharts />
 
       <section className="rounded-2xl border border-slate-200 bg-white p-5">
         <h3 className="text-sm font-semibold text-slate-900">

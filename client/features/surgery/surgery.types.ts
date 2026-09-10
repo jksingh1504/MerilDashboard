@@ -44,6 +44,32 @@ export type FetchManagerSalesStatsArgs = {
   financialYear: string;
 };
 
+export type DistributorStat = {
+  distributorName: string;
+  thr: number;
+  tkr: number;
+  totalSales: number;
+};
+
+export type DistributorSalesStats = {
+  success: boolean;
+  financialYear: string;
+  period: {
+    from: string | null;
+    to: string | null;
+  };
+  summary: {
+    totalThr: number;
+    totalTkr: number;
+    totalSales: number;
+  };
+  distributorStats: DistributorStat[];
+};
+
+export type FetchDistributorSalesStatsArgs = {
+  financialYear: string;
+};
+
 export type FinancialYearStats = {
   success: boolean;
   financialYear: string;

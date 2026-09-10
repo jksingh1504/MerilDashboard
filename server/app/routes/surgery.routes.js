@@ -4,6 +4,7 @@ const router = Router({ caseSensitive: true });
 const {
   getFinancialYearStats,
   getManagerSalesStats,
+  getDistributorSalesStats,
   getSalesTargets,
   getSalesTarget,
   upsertSalesTarget,
@@ -45,6 +46,12 @@ router.get(
   "/manager-sales/:financialYear",
   authenticate,
   getManagerSalesStats,
+);
+
+router.get(
+  "/distributor-sales/:financialYear",
+  authenticate,
+  getDistributorSalesStats,
 );
 
 router.get("/sales-targets", authenticate, getSalesTargets);

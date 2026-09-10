@@ -2,7 +2,7 @@
 
 import { SalesHeatmap } from "@/components/heatmap/SalesHeatmap";
 import { MAP_HEIGHT, MAP_WIDTH, SIDE_CHARTS_HEIGHT } from "@/components/heatmap/heatmap.constants";
-import { fetchFinancialYearStats, fetchManagerSalesStats } from "@/features/surgery/surgerySlice";
+import { fetchFinancialYearStats, fetchManagerSalesStats, fetchDistributorSalesStats } from "@/features/surgery/surgerySlice";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 
 export function HeatmapContent() {
@@ -30,6 +30,11 @@ export function HeatmapContent() {
             );
             dispatch(
               fetchManagerSalesStats({ financialYear: selectedFinancialYear }),
+            );
+            dispatch(
+              fetchDistributorSalesStats({
+                financialYear: selectedFinancialYear,
+              }),
             );
           }}
           className="mt-4 rounded-xl bg-rose-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-rose-700"
