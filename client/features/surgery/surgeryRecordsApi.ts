@@ -14,6 +14,7 @@ function buildSurgeryRecordsQuery({
   search,
   surgeryType,
   area,
+  month,
   sortBy,
   sortOrder,
 }: FetchSurgeryRecordsArgs) {
@@ -41,6 +42,11 @@ function buildSurgeryRecordsQuery({
   const normalizedArea = area?.trim();
   if (normalizedArea) {
     params.set("area", normalizedArea);
+  }
+
+  const normalizedMonth = month?.trim();
+  if (normalizedMonth) {
+    params.set("month", normalizedMonth);
   }
 
   if (sortBy) {

@@ -35,13 +35,14 @@ export type FetchSurgeryRecordsArgs = {
   search?: string;
   surgeryType?: "TKR" | "THR" | "";
   area?: string;
+  month?: string;
   sortBy?: string;
   sortOrder?: "asc" | "desc";
 };
 
 export type FetchSurgeryRecordsExportArgs = Pick<
   FetchSurgeryRecordsArgs,
-  "financialYear" | "search" | "surgeryType" | "area"
+  "financialYear" | "search" | "surgeryType" | "area" | "month"
 >;
 
 export type SurgeryRecordsResponse = {

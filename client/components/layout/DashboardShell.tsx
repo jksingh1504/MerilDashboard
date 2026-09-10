@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AppIcon } from "@/components/AppIcon";
+import { MerilBrandLogo } from "@/components/MerilBrandLogo";
 import { FinancialYearSelect } from "@/components/layout/FinancialYearSelect";
 import { MasterDataLoader } from "@/components/layout/MasterDataLoader";
 import { UserProfileLoader } from "@/components/layout/UserProfileLoader";
@@ -54,9 +55,7 @@ export function DashboardShell({
       <div className="mx-auto flex min-h-screen max-w-[1400px]">
         <aside className="sticky top-0 hidden h-screen w-64 shrink-0 overflow-y-auto border-r border-slate-200 bg-white p-6 lg:block">
           <div className="mb-8 flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-600 text-white">
-              <AppIcon name="brandLogo" width={24} height={24} />
-            </div>
+            <MerilBrandLogo size="lg" priority />
             <div>
               <p className="text-sm font-semibold text-slate-900">Meril</p>
               <p className="text-xs text-slate-500">Chhattisgarh Dashboard</p>
@@ -91,11 +90,14 @@ export function DashboardShell({
         <div className="flex min-w-0 flex-1 flex-col">
           <header className="border-b border-slate-200 bg-white px-6 py-4">
             <div className="flex items-center justify-between gap-4">
-              <div>
-                <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-                  {title}
-                </h1>
-                <p className="text-sm text-slate-500">{subtitle}</p>
+              <div className="flex min-w-0 items-center gap-3">
+                <MerilBrandLogo size="sm" className="lg:hidden" />
+                <div className="min-w-0">
+                  <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+                    {title}
+                  </h1>
+                  <p className="text-sm text-slate-500">{subtitle}</p>
+                </div>
               </div>
               <div className="flex items-center gap-3">
                 {showFinancialYearSelect ? <FinancialYearSelect /> : null}

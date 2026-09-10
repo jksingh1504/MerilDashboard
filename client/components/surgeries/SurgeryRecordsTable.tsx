@@ -115,6 +115,10 @@ export function SurgeryRecordsTable({
         header: "Area",
         cell: ({ getValue }) => formatDisplayValue(getValue()),
       }),
+      columnHelper.accessor("assistedBy", {
+        header: "Assistant",
+        cell: ({ getValue }) => formatDisplayValue(getValue()),
+      }),
       columnHelper.accessor("manager", {
         header: "Manager",
         cell: ({ getValue }) => formatDisplayValue(getValue()),

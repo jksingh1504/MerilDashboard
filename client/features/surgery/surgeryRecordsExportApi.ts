@@ -8,6 +8,7 @@ function buildSurgeryRecordsExportQuery({
   search,
   surgeryType,
   area,
+  month,
 }: FetchSurgeryRecordsExportArgs) {
   const params = new URLSearchParams({
     financialYear,
@@ -25,6 +26,11 @@ function buildSurgeryRecordsExportQuery({
   const normalizedArea = area?.trim();
   if (normalizedArea) {
     params.set("area", normalizedArea);
+  }
+
+  const normalizedMonth = month?.trim();
+  if (normalizedMonth) {
+    params.set("month", normalizedMonth);
   }
 
   return params.toString();

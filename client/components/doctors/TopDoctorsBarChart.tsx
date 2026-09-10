@@ -1,12 +1,13 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import {
   Bar,
   BarChart,
   CartesianGrid,
   Cell,
   LabelList,
+  Legend,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -14,6 +15,7 @@ import {
 } from "recharts";
 import { AppIcon } from "@/components/AppIcon";
 import type { DoctorStat } from "@/features/surgery/surgery.types";
+import { cn } from "@/lib/utils";
 
 const BAR_COLORS = [
   "#6366f1",
@@ -34,6 +36,8 @@ const barLabelStyle = {
   fontWeight: 600,
 };
 
+type ChartView = "split" | "total";
+
 type TopDoctorsBarChartProps = {
   doctors: DoctorStat[];
   financialYear: string;
@@ -53,6 +57,8 @@ export function TopDoctorsBarChart({
   financialYear,
   periodLabel,
 }: TopDoctorsBarChartProps) {
+  const [chartView, setChartView] = useState<ChartView>("split");
+
   const chartData = useMemo(
     () =>
       [...doctors]
@@ -69,17 +75,34 @@ export function TopDoctorsBarChart({
 
   return (
     <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-      <div className="mb-6 flex items-center gap-3">
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-100 text-amber-600">
-          <AppIcon name="navDoctors" width={22} height={22} />
+      <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-100 text-amber-600">
+            <AppIcon name="navDoctors" width={22} height={22} />
+          </div>
+          <div>
+            <h2 className="text-lg font-semibold text-slate-900">
+              Top 10 Doctors by Surgeries
+            </h2>
+            <p className="text-sm text-slate-500">
+              {chartView === "split"
+                ? `THR and TKR counts by doctor (${financialYear}) · ${periodLabel}`
+                : `Total surgeries by doctor (${financialYear}) · ${periodLabel}`}
+            </p>
+          </div>
         </div>
-        <div>
-          <h2 className="text-lg font-semibold text-slate-900">
-            Top 10 Doctors by Surgeries
-          </h2>
-          <p className="text-sm text-slate-500">
-            Highest surgery counts for {financialYear} · {periodLabel}
-          </p>
+
+        <div className="inline-flex rounded-2xl border border-slate-200 bg-slate-50 p-1.5">
+          <ToggleButton
+            active={chartView === "split"}
+            onClick={() => setChartView("split")}
+            label="THR / TKR"
+          />
+          <ToggleButton
+            active={chartView === "total"}
+            onClick={() => setChartView("total")}
+            label="Total Sales"
+          />
         </div>
       </div>
 
@@ -93,7 +116,8 @@ export function TopDoctorsBarChart({
             <BarChart
               layout="vertical"
               data={chartData}
-              margin={{ top: 8, right: 32, left: 8, bottom: 8 }}
+              margin={{ top: 8, right: 40, left: 8, bottom: 8 }}
+              barGap={4}
               barCategoryGap="18%"
             >
               <CartesianGrid
@@ -132,29 +156,89 @@ export function TopDoctorsBarChart({
                   return [value, name];
                 }}
               />
-              <Bar
-                dataKey="totalSurgeries"
-                name="Total Surgeries"
-                radius={[0, 8, 8, 0]}
-                maxBarSize={28}
-              >
-                {chartData.map((entry, index) => (
-                  <Cell
-                    key={entry.doctorName}
-                    fill={BAR_COLORS[index % BAR_COLORS.length]}
+              {chartView === "split" ? (
+                <>
+                  <Legend
+                    iconType="circle"
+                    wrapperStyle={{ paddingTop: "12px", fontSize: "13px" }}
                   />
-                ))}
-                <LabelList
+                  <Bar
+                    dataKey="thr"
+                    name="THR"
+                    fill="#a855f7"
+                    radius={[0, 8, 8, 0]}
+                    maxBarSize={18}
+                  >
+                    <LabelList
+                      dataKey="thr"
+                      position="right"
+                      offset={6}
+                      style={barLabelStyle}
+                    />
+                  </Bar>
+                  <Bar
+                    dataKey="tkr"
+                    name="TKR"
+                    fill="#f87171"
+                    radius={[0, 8, 8, 0]}
+                    maxBarSize={18}
+                  >
+                    <LabelList
+                      dataKey="tkr"
+                      position="right"
+                      offset={6}
+                      style={barLabelStyle}
+                    />
+                  </Bar>
+                </>
+              ) : (
+                <Bar
                   dataKey="totalSurgeries"
-                  position="right"
-                  offset={8}
-                  style={barLabelStyle}
-                />
-              </Bar>
+                  name="Total Surgeries"
+                  radius={[0, 8, 8, 0]}
+                  maxBarSize={28}
+                >
+                  {chartData.map((entry, index) => (
+                    <Cell
+                      key={entry.doctorName}
+                      fill={BAR_COLORS[index % BAR_COLORS.length]}
+                    />
+                  ))}
+                  <LabelList
+                    dataKey="totalSurgeries"
+                    position="right"
+                    offset={8}
+                    style={barLabelStyle}
+                  />
+                </Bar>
+              )}
             </BarChart>
           </ResponsiveContainer>
         )}
       </div>
     </section>
+  );
+}
+
+type ToggleButtonProps = {
+  active: boolean;
+  label: string;
+  onClick: () => void;
+};
+
+function ToggleButton({ active, label, onClick }: ToggleButtonProps) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={cn(
+        "min-w-[120px] rounded-xl px-5 py-2.5 text-sm font-semibold transition",
+        active
+          ? "bg-indigo-600 text-white shadow-sm"
+          : "text-slate-600 hover:bg-white hover:text-indigo-700",
+      )}
+    >
+      {label}
+    </button>
   );
 }
