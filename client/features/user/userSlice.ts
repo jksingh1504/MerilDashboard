@@ -39,14 +39,16 @@ export const fetchCurrentUser = createAsyncThunk(
 export const loginUser = createAsyncThunk(
   "user/loginUser",
   async (
-    credentials: { email: string; password: string },
+    credentials: { email: string; password: string; rememberMe?: boolean },
     { rejectWithValue },
   ) => {
     try {
       const response = await loginUserApi(credentials);
 
       if (response.token) {
-        setAccessToken(response.token);
+        setAccessToken(response.token, {
+          persistent: Boolean(response.rememberMe ?? credentials.rememberMe),
+        });
       }
 
       return response.user;

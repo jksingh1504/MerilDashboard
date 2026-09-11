@@ -16,6 +16,7 @@ export type ApiUserResponse = {
   success: boolean;
   user: ApiUser;
   token?: string;
+  rememberMe?: boolean;
   message?: string;
 };
 

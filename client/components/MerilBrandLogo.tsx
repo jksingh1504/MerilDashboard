@@ -5,6 +5,8 @@ type MerilBrandLogoProps = {
   className?: string;
   size?: "sm" | "md" | "lg";
   priority?: boolean;
+  /** No border/shadow frame — for navbar brand mark. */
+  plain?: boolean;
 };
 
 const LOGO_SRC = "/meril-logo.jpg";
@@ -19,13 +21,17 @@ export function MerilBrandLogo({
   className,
   size = "md",
   priority = false,
+  plain = false,
 }: MerilBrandLogoProps) {
   const dimensions = SIZE_MAP[size];
 
   return (
     <span
       className={cn(
-        "relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm",
+        "relative inline-flex shrink-0 items-center justify-center overflow-hidden",
+        plain
+          ? "bg-transparent"
+          : "rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm",
         dimensions.className,
         className,
       )}

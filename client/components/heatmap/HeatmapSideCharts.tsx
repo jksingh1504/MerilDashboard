@@ -249,6 +249,8 @@ function PieChartShell({
             nameKey="name"
             cx="50%"
             cy="50%"
+            startAngle={90}
+            endAngle={450}
             innerRadius={PIE_INNER_RADIUS_PERCENT}
             outerRadius={PIE_OUTER_RADIUS_PERCENT}
             paddingAngle={2}

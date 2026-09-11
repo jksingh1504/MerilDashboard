@@ -2,6 +2,7 @@ import { createAsyncThunk, createSlice, type PayloadAction } from "@reduxjs/tool
 import {
   deleteManagerSalesTargetApi,
   deleteSalesTargetApi,
+  fetchAssistantSalesStatsApi,
   fetchDistributorSalesStatsApi,
   fetchFinancialYearStatsApi,
   fetchManagerSalesStatsApi,
@@ -10,9 +11,11 @@ import {
   upsertSalesTargetApi,
 } from "@/features/surgery/surgeryApi";
 import type {
+  FetchAssistantSalesStatsArgs,
   FetchDistributorSalesStatsArgs,
   FetchFinancialYearStatsArgs,
   FetchManagerSalesStatsArgs,
+  AssistantSalesStats,
   DistributorSalesStats,
   FinancialYearStats,
   ManagerSalesStats,
@@ -26,12 +29,15 @@ type SurgeryState = {
   stats: FinancialYearStats | null;
   managerStats: ManagerSalesStats | null;
   distributorStats: DistributorSalesStats | null;
+  assistantStats: AssistantSalesStats | null;
   status: RequestStatus;
   managerStatsStatus: RequestStatus;
   distributorStatsStatus: RequestStatus;
+  assistantStatsStatus: RequestStatus;
   error: string | null;
   managerStatsError: string | null;
   distributorStatsError: string | null;
+  assistantStatsError: string | null;
   salesAchievementTargets: SalesAchievementTargets;
   salesTargetsStatus: RequestStatus;
   salesTargetsError: string | null;
@@ -46,12 +52,15 @@ const initialState: SurgeryState = {
   stats: null,
   managerStats: null,
   distributorStats: null,
+  assistantStats: null,
   status: "idle",
   managerStatsStatus: "idle",
   distributorStatsStatus: "idle",
+  assistantStatsStatus: "idle",
   error: null,
   managerStatsError: null,
   distributorStatsError: null,
+  assistantStatsError: null,
   salesAchievementTargets: {},
   salesTargetsStatus: "idle",
   salesTargetsError: null,
@@ -101,6 +110,21 @@ export const fetchDistributorSalesStats = createAsyncThunk(
         error instanceof Error
           ? error.message
           : "Failed to fetch distributor sales stats";
+      return rejectWithValue(message);
+    }
+  },
+);
+
+export const fetchAssistantSalesStats = createAsyncThunk(
+  "surgery/fetchAssistantSalesStats",
+  async (args: FetchAssistantSalesStatsArgs, { rejectWithValue }) => {
+    try {
+      return await fetchAssistantSalesStatsApi(args);
+    } catch (error) {
+      const message =
+        error instanceof Error
+          ? error.message
+          : "Failed to fetch assistant sales stats";
       return rejectWithValue(message);
     }
   },
@@ -239,12 +263,15 @@ const surgerySlice = createSlice({
       state.stats = null;
       state.managerStats = null;
       state.distributorStats = null;
+      state.assistantStats = null;
       state.status = "idle";
       state.managerStatsStatus = "idle";
       state.distributorStatsStatus = "idle";
+      state.assistantStatsStatus = "idle";
       state.error = null;
       state.managerStatsError = null;
       state.distributorStatsError = null;
+      state.assistantStatsError = null;
     },
   },
   extraReducers: (builder) => {
@@ -320,6 +347,30 @@ const surgerySlice = createSlice({
 
         state.distributorStatsStatus = "failed";
         state.distributorStatsError = action.payload as string;
+      })
+      .addCase(fetchAssistantSalesStats.pending, (state, action) => {
+        if (action.meta.arg.financialYear !== state.selectedFinancialYear) {
+          return;
+        }
+
+        state.assistantStatsStatus = "loading";
+        state.assistantStatsError = null;
+      })
+      .addCase(fetchAssistantSalesStats.fulfilled, (state, action) => {
+        if (action.meta.arg.financialYear !== state.selectedFinancialYear) {
+          return;
+        }
+
+        state.assistantStatsStatus = "succeeded";
+        state.assistantStats = action.payload;
+      })
+      .addCase(fetchAssistantSalesStats.rejected, (state, action) => {
+        if (action.meta.arg.financialYear !== state.selectedFinancialYear) {
+          return;
+        }
+
+        state.assistantStatsStatus = "failed";
+        state.assistantStatsError = action.payload as string;
       })
       .addCase(fetchSalesTargets.pending, (state) => {
         state.salesTargetsStatus = "loading";

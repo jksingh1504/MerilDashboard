@@ -3,7 +3,7 @@ const {
   resendSignupOtpService,
   verifySignupOtpService,
 } = require("../services/signup.services");
-const { signAccessToken } = require("../utils/jwt.utils");
+const { signAccessToken, getAuthTokenExpiry } = require("../utils/jwt.utils");
 const { setAuthCookie } = require("../middlewares/auth.middleware");
 
 async function requestSignupOtp(req, res, next) {
@@ -36,19 +36,24 @@ async function verifySignupOtp(req, res, next) {
   try {
     const user = await verifySignupOtpService(req.body);
 
-    const token = signAccessToken({
-      userId: user.id,
-      email: user.email,
-      userType: user.userType,
-    });
+    const expiresIn = getAuthTokenExpiry(false);
+    const token = signAccessToken(
+      {
+        userId: user.id,
+        email: user.email,
+        userType: user.userType,
+      },
+      { expiresIn },
+    );
 
-    setAuthCookie(res, token);
+    setAuthCookie(res, token, { rememberMe: false });
 
     return res.status(201).json({
       success: true,
       message: "Account created successfully",
       user,
       token,
+      rememberMe: false,
     });
   } catch (error) {
     next(error);

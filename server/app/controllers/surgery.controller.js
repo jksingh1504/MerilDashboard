@@ -2,6 +2,7 @@ const {
   getFinancialYearStatsService,
   getManagerSalesStatsService,
   getDistributorSalesStatsService,
+  getAssistantSalesStatsService,
 } = require("../services/surgery.services");
 const {
   createSalesEntryService,
@@ -84,6 +85,23 @@ async function getDistributorSalesStats(req, res, next) {
   try {
     const { financialYear } = req.params;
     const data = await getDistributorSalesStatsService(financialYear);
+
+    return res.status(200).json({
+      success: true,
+      ...data,
+    });
+  } catch (error) {
+    if (error.statusCode === 400) {
+      return res.status(400).json({ success: false, message: error.message });
+    }
+    next(error);
+  }
+}
+
+async function getAssistantSalesStats(req, res, next) {
+  try {
+    const { financialYear } = req.params;
+    const data = await getAssistantSalesStatsService(financialYear);
 
     return res.status(200).json({
       success: true,
@@ -332,6 +350,7 @@ module.exports = {
   getFinancialYearStats,
   getManagerSalesStats,
   getDistributorSalesStats,
+  getAssistantSalesStats,
   getSalesTargets,
   getSalesTarget,
   upsertSalesTarget,

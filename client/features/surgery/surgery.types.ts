@@ -70,6 +70,32 @@ export type FetchDistributorSalesStatsArgs = {
   financialYear: string;
 };
 
+export type AssistantStat = {
+  assistantName: string;
+  thr: number;
+  tkr: number;
+  totalSales: number;
+};
+
+export type AssistantSalesStats = {
+  success: boolean;
+  financialYear: string;
+  period: {
+    from: string | null;
+    to: string | null;
+  };
+  summary: {
+    totalThr: number;
+    totalTkr: number;
+    totalSales: number;
+  };
+  assistantStats: AssistantStat[];
+};
+
+export type FetchAssistantSalesStatsArgs = {
+  financialYear: string;
+};
+
 export type FinancialYearStats = {
   success: boolean;
   financialYear: string;

@@ -54,12 +54,11 @@ export function DashboardShell({
       <MasterDataLoader />
       <div className="mx-auto flex min-h-screen max-w-350">
         <aside className="sticky top-0 hidden h-screen w-64 shrink-0 overflow-y-auto border-r border-slate-200 bg-white p-6 lg:block">
-          <div className="mb-8 flex items-center gap-3">
-            <MerilBrandLogo size="lg" priority />
-            <div>
-              <p className="text-sm font-semibold text-slate-900">Meril</p>
-              <p className="text-xs text-slate-500">Chhattisgarh Dashboard</p>
-            </div>
+          <div className="mb-8 -mt-4 flex flex-col items-center text-center">
+            <MerilBrandLogo size="lg" priority plain />
+            <p className="mt-1 text-xs text-slate-500">
+              Chhattisgarh Dashboard
+            </p>
           </div>
 
           <nav className="space-y-1">
@@ -91,7 +90,7 @@ export function DashboardShell({
           <header className="border-b border-slate-200 bg-white px-6 py-4">
             <div className="flex items-center justify-between gap-4">
               <div className="flex min-w-0 items-center gap-3">
-                <MerilBrandLogo size="sm" className="lg:hidden" />
+                <MerilBrandLogo size="sm" plain className="lg:hidden" />
                 <div className="min-w-0">
                   <h1 className="text-2xl font-bold tracking-tight text-slate-900">
                     {title}

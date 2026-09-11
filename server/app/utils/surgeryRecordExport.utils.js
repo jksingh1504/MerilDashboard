@@ -40,6 +40,7 @@ const PRODUCT_COLUMNS = EXPORT_HEADERS.filter((header) =>
 );
 
 const DATE_FORMAT = "dd-mmm-yyyy";
+const MONTH_FORMAT = "mmm-yy";
 const EXCEL_EPOCH = Date.UTC(1899, 11, 30);
 
 function dateToExcelSerial(date) {
@@ -96,14 +97,52 @@ function setCellValue(sheet, row, col, value) {
       : { t: "s", v: String(value) };
 }
 
-function setDateCell(sheet, row, col, date) {
+function setDateCell(sheet, row, col, date, format = DATE_FORMAT) {
   const serial = dateToExcelSerial(date);
   if (serial === null) {
     return;
   }
 
   const address = XLSX.utils.encode_cell({ r: row, c: col });
-  sheet[address] = { t: "n", v: serial, z: DATE_FORMAT };
+  sheet[address] = { t: "n", v: serial, z: format };
+}
+
+function copyHeaderCellWithoutComments(templateCell) {
+  const cell = {
+    t: templateCell.t,
+    v: templateCell.v,
+  };
+
+  if (templateCell.z) {
+    cell.z = templateCell.z;
+  }
+
+  if (templateCell.w) {
+    cell.w = templateCell.w;
+  }
+
+  if (templateCell.s) {
+    cell.s = templateCell.s;
+  }
+
+  return cell;
+}
+
+function stripSheetComments(sheet) {
+  Object.keys(sheet).forEach((key) => {
+    if (key.startsWith("!")) {
+      return;
+    }
+
+    const cell = sheet[key];
+    if (cell && typeof cell === "object" && "c" in cell) {
+      delete cell.c;
+    }
+  });
+
+  if (sheet["!comments"]) {
+    delete sheet["!comments"];
+  }
 }
 
 function copyTemplateHeaderRow(templateSheet, targetSheet) {
@@ -112,7 +151,7 @@ function copyTemplateHeaderRow(templateSheet, targetSheet) {
     const templateCell = templateSheet[address];
 
     if (templateCell) {
-      targetSheet[address] = { ...templateCell };
+      targetSheet[address] = copyHeaderCellWithoutComments(templateCell);
       continue;
     }
 
@@ -122,7 +161,13 @@ function copyTemplateHeaderRow(templateSheet, targetSheet) {
 
 function writeRecordRow(sheet, rowIndex, record) {
   setDateCell(sheet, rowIndex, 0, record.surgeryDate);
-  setDateCell(sheet, rowIndex, 1, record.month ?? record.surgeryDate);
+  setDateCell(
+    sheet,
+    rowIndex,
+    1,
+    record.month ?? record.surgeryDate,
+    MONTH_FORMAT,
+  );
   setCellValue(sheet, rowIndex, 2, normalizeSurgeryText(record.quarter));
   setCellValue(sheet, rowIndex, 3, toExcelFinancialYear(record.financialYear));
   setCellValue(sheet, rowIndex, 4, toExcelOptionalText(record.surgeon));
@@ -176,12 +221,24 @@ function buildSurgeryRecordsWorkbook(records, financialYear) {
   });
 
   if (templateSheet["!cols"]) {
-    sheet["!cols"] = templateSheet["!cols"];
+    sheet["!cols"] = templateSheet["!cols"].map((col, index) => {
+      if (index !== 1 || !col) {
+        return col;
+      }
+
+      return {
+        ...col,
+        width: Math.max(Number(col.width) || 0, 9),
+        wch: Math.max(Number(col.wch) || 0, 8),
+      };
+    });
   }
 
   if (templateSheet["!rows"]) {
     sheet["!rows"] = [{ ...templateSheet["!rows"][0] }];
   }
+
+  stripSheetComments(sheet);
 
   const workbook = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(workbook, sheet, TEMPLATE_SHEET_NAME);

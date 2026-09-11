@@ -108,7 +108,7 @@ export function SignupForm() {
       });
 
       if (response.token) {
-        setAccessToken(response.token);
+        setAccessToken(response.token, { persistent: false });
       }
 
       dispatch(setUser(response.user));

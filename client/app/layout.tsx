@@ -16,10 +16,6 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "Meril Dashboard",
   description: "Surgery sales dashboard for Meril Chhattisgarh",
-  icons: {
-    icon: [{ url: "/meril-logo.jpg", type: "image/jpeg" }],
-    apple: [{ url: "/meril-logo.jpg", type: "image/jpeg" }],
-  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

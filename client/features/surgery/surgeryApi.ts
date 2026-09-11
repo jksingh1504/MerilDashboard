@@ -2,9 +2,11 @@ import { apiRequest } from "@/lib/api/client";
 import { API_ROUTES } from "@/lib/api/routes";
 import type {
   DeleteManagerSalesTargetArgs,
+  FetchAssistantSalesStatsArgs,
   FetchDistributorSalesStatsArgs,
   FetchFinancialYearStatsArgs,
   FetchManagerSalesStatsArgs,
+  AssistantSalesStats,
   DistributorSalesStats,
   FinancialYearStats,
   ManagerSalesStats,
@@ -43,6 +45,17 @@ export async function fetchDistributorSalesStatsApi({
 }: FetchDistributorSalesStatsArgs) {
   return apiRequest<DistributorSalesStats>(
     API_ROUTES.surgery.distributorSales(financialYear),
+    {
+      method: "GET",
+    },
+  );
+}
+
+export async function fetchAssistantSalesStatsApi({
+  financialYear,
+}: FetchAssistantSalesStatsArgs) {
+  return apiRequest<AssistantSalesStats>(
+    API_ROUTES.surgery.assistantSales(financialYear),
     {
       method: "GET",
     },

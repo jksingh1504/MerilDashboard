@@ -2,13 +2,18 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AppIcon } from "@/components/AppIcon";
 import { MerilBrandLogo } from "@/components/MerilBrandLogo";
 import { markAuthenticated } from "@/features/auth/authSlice";
 import { loginUser } from "@/features/user/userSlice";
+import {
+  clearRememberedLogin,
+  getRememberedLogin,
+  saveRememberedLogin,
+} from "@/lib/auth/remembered-credentials";
 import { cn } from "@/lib/utils";
 import {
   loginSchema,
@@ -21,19 +26,34 @@ export function LoginForm() {
   const dispatch = useAppDispatch();
   const [showPassword, setShowPassword] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+  const rememberedLogin = getRememberedLogin();
 
   const {
     register,
     handleSubmit,
+    reset,
     formState: { errors, isSubmitting },
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
-      email: "",
-      password: "",
-      rememberMe: false,
+      email: rememberedLogin?.email ?? "",
+      password: rememberedLogin?.password ?? "",
+      rememberMe: Boolean(rememberedLogin?.email),
     },
   });
+
+  useEffect(() => {
+    const saved = getRememberedLogin();
+    if (!saved) {
+      return;
+    }
+
+    reset({
+      email: saved.email,
+      password: saved.password,
+      rememberMe: true,
+    });
+  }, [reset]);
 
   const onSubmit = async (values: LoginFormValues) => {
     setFormError(null);
@@ -42,10 +62,20 @@ export function LoginForm() {
       loginUser({
         email: values.email,
         password: values.password,
+        rememberMe: values.rememberMe,
       }),
     );
 
     if (loginUser.fulfilled.match(result)) {
+      if (values.rememberMe) {
+        saveRememberedLogin({
+          email: values.email,
+          password: values.password,
+        });
+      } else {
+        clearRememberedLogin();
+      }
+
       dispatch(markAuthenticated());
       router.replace("/");
       return;

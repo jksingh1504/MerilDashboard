@@ -8,6 +8,7 @@ import {
   ResponsiveContainer,
   Tooltip,
 } from "recharts";
+import type { RequestStatus } from "@/features/user/userSlice";
 import { useAppSelector } from "@/store/hooks";
 
 type PieSlice = {
@@ -15,12 +16,17 @@ type PieSlice = {
   value: number;
 };
 
-const ALL_DISTRIBUTORS_VALUE = "__all__";
+type ShareEntity = {
+  name: string;
+  totalSales: number;
+};
 
-const DEALER_COLOR = "#6366f1";
+const ALL_ENTITIES_VALUE = "__all__";
+
+const SELECTED_COLOR = "#6366f1";
 const OTHERS_COLOR = "#e2e8f0";
 
-const DISTRIBUTOR_PALETTE = [
+const ENTITY_PALETTE = [
   "#6366f1",
   "#22c55e",
   "#f97316",
@@ -33,65 +39,79 @@ const DISTRIBUTOR_PALETTE = [
   "#84cc16",
 ];
 
-const PLACEHOLDER_DATA: PieSlice[] = [
-  { name: "Segment A", value: 1 },
-  { name: "Segment B", value: 1 },
-];
-
-const PLACEHOLDER_COLORS = ["#c7d2fe", "#e2e8f0"];
-
 function getSliceColor(name: string, index: number, isAllView: boolean) {
   if (!isAllView) {
-    return name === "Others" ? OTHERS_COLOR : DEALER_COLOR;
+    return name === "Others" ? OTHERS_COLOR : SELECTED_COLOR;
   }
 
   if (name === "Unassigned") {
     return OTHERS_COLOR;
   }
 
-  return DISTRIBUTOR_PALETTE[index % DISTRIBUTOR_PALETTE.length];
+  return ENTITY_PALETTE[index % ENTITY_PALETTE.length];
 }
 
-function DistributorSharePieCard() {
-  const {
-    distributorStats,
-    distributorStatsStatus,
-    distributorStatsError,
-    selectedFinancialYear,
-  } = useAppSelector((state) => state.surgery);
+type EntitySharePieCardProps = {
+  title: string;
+  selectId: string;
+  allOptionLabel: string;
+  emptyOptionLabel: string;
+  centerAllLabel: string;
+  entityNoun: string;
+  loadingMessage: string;
+  emptyMessage: string;
+  entities: ShareEntity[];
+  totalSales: number;
+  status: RequestStatus;
+  error: string | null;
+  financialYear: string;
+  dataKey: string | number | null | undefined;
+};
 
-  const distributors = distributorStats?.distributorStats ?? [];
-  const totalSales = distributorStats?.summary.totalSales ?? 0;
-
-  const [selectedName, setSelectedName] = useState(ALL_DISTRIBUTORS_VALUE);
+function EntitySharePieCard({
+  title,
+  selectId,
+  allOptionLabel,
+  emptyOptionLabel,
+  centerAllLabel,
+  entityNoun,
+  loadingMessage,
+  emptyMessage,
+  entities,
+  totalSales,
+  status,
+  error,
+  financialYear,
+  dataKey,
+}: EntitySharePieCardProps) {
+  const [selectedName, setSelectedName] = useState(ALL_ENTITIES_VALUE);
 
   useEffect(() => {
-    setSelectedName(ALL_DISTRIBUTORS_VALUE);
-  }, [selectedFinancialYear, distributorStats]);
+    setSelectedName(ALL_ENTITIES_VALUE);
+  }, [financialYear, dataKey]);
 
-  const isAllView = selectedName === ALL_DISTRIBUTORS_VALUE;
+  const isAllView = selectedName === ALL_ENTITIES_VALUE;
 
-  const selectedDistributor = isAllView
+  const selectedEntity = isAllView
     ? null
-    : (distributors.find((item) => item.distributorName === selectedName) ??
-      null);
+    : (entities.find((item) => item.name === selectedName) ?? null);
 
   const attributedSales = useMemo(
-    () => distributors.reduce((sum, item) => sum + item.totalSales, 0),
-    [distributors],
+    () => entities.reduce((sum, item) => sum + item.totalSales, 0),
+    [entities],
   );
 
   const unassignedSales = Math.max(0, totalSales - attributedSales);
 
   const sharePercent =
-    totalSales > 0 && selectedDistributor
-      ? Math.round((selectedDistributor.totalSales / totalSales) * 100)
+    totalSales > 0 && selectedEntity
+      ? Math.round((selectedEntity.totalSales / totalSales) * 100)
       : 0;
 
   const pieData = useMemo<PieSlice[]>(() => {
     if (isAllView) {
-      const slices = distributors.map((item) => ({
-        name: item.distributorName,
+      const slices = entities.map((item) => ({
+        name: item.name,
         value: item.totalSales,
       }));
 
@@ -102,70 +122,62 @@ function DistributorSharePieCard() {
       return slices;
     }
 
-    if (!selectedDistributor) {
+    if (!selectedEntity) {
       return [];
     }
 
-    const othersSales = Math.max(0, totalSales - selectedDistributor.totalSales);
+    const othersSales = Math.max(0, totalSales - selectedEntity.totalSales);
 
     return [
       {
-        name: selectedDistributor.distributorName,
-        value: selectedDistributor.totalSales,
+        name: selectedEntity.name,
+        value: selectedEntity.totalSales,
       },
       { name: "Others", value: othersSales },
     ];
-  }, [
-    distributors,
-    isAllView,
-    selectedDistributor,
-    totalSales,
-    unassignedSales,
-  ]);
+  }, [entities, isAllView, selectedEntity, totalSales, unassignedSales]);
 
-  const isLoading = distributorStatsStatus === "loading" && !distributorStats;
-  const hasFailed = distributorStatsStatus === "failed" && !distributorStats;
-  const hasNoDistributors =
-    distributorStatsStatus === "succeeded" && distributors.length === 0;
+  const isLoading =
+    status === "loading" || (status === "idle" && entities.length === 0);
+  const hasFailed = status === "failed";
+  const hasNoEntities = status === "succeeded" && entities.length === 0;
 
   const subtitle = isAllView
-    ? `${distributors.length} distributors · ${totalSales.toLocaleString("en-IN")} total sales`
-    : selectedDistributor
-      ? `${selectedDistributor.totalSales.toLocaleString("en-IN")} of ${totalSales.toLocaleString("en-IN")} sales · ${sharePercent}%`
-      : `Share of total FY ${selectedFinancialYear} sales`;
+    ? `${entities.length} ${entityNoun} · ${totalSales.toLocaleString("en-IN")} total sales`
+    : selectedEntity
+      ? `${selectedEntity.totalSales.toLocaleString("en-IN")} of ${totalSales.toLocaleString("en-IN")} sales · ${sharePercent}%`
+      : `Share of total FY ${financialYear} sales`;
 
   return (
     <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
       <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h3 className="text-sm font-semibold text-slate-900">
-            Dealer / Distributor share
-          </h3>
+          <h3 className="text-sm font-semibold text-slate-900">{title}</h3>
           <p className="mt-1 text-xs text-slate-500">{subtitle}</p>
         </div>
 
-        <label className="sr-only" htmlFor="distributor-share-select">
-          Select dealer
+        <label className="sr-only" htmlFor={selectId}>
+          {title}
         </label>
         <select
-          id="distributor-share-select"
+          id={selectId}
           value={
             isAllView
-              ? ALL_DISTRIBUTORS_VALUE
-              : (selectedDistributor?.distributorName ?? ALL_DISTRIBUTORS_VALUE)
+              ? ALL_ENTITIES_VALUE
+              : (selectedEntity?.name ?? ALL_ENTITIES_VALUE)
           }
           onChange={(event) => setSelectedName(event.target.value)}
-          disabled={distributors.length === 0 || isLoading}
+          disabled={entities.length === 0 || isLoading}
           className="h-9 max-w-[220px] rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-medium text-slate-700 outline-none transition hover:border-slate-300 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {distributors.length === 0 ? (
-            <option value="">No dealers</option>
+          {entities.length === 0 ? (
+            <option value="">{emptyOptionLabel}</option>
           ) : (
             <>
-              <option value={ALL_DISTRIBUTORS_VALUE}>All distributors</option>
-              {distributors.map((item) => (
-                <option key={item.distributorName} value={item.distributorName}>
-                  {item.distributorName}
+              <option value={ALL_ENTITIES_VALUE}>{allOptionLabel}</option>
+              {entities.map((item) => (
+                <option key={item.name} value={item.name}>
+                  {item.name}
                 </option>
               ))}
             </>
@@ -175,15 +187,15 @@ function DistributorSharePieCard() {
 
       {isLoading ? (
         <div className="flex h-52 items-center justify-center text-sm text-slate-500">
-          Loading dealer sales...
+          {loadingMessage}
         </div>
       ) : hasFailed ? (
         <div className="flex h-52 items-center justify-center px-4 text-center text-sm text-rose-600">
-          {distributorStatsError ?? "Failed to load dealer sales"}
+          {error ?? "Failed to load sales"}
         </div>
-      ) : hasNoDistributors ? (
+      ) : hasNoEntities ? (
         <div className="flex h-52 items-center justify-center text-sm text-slate-500">
-          No dealer/distributor sales for this FY
+          {emptyMessage}
         </div>
       ) : (
         <div className="flex items-center gap-4">
@@ -196,6 +208,8 @@ function DistributorSharePieCard() {
                   nameKey="name"
                   cx="50%"
                   cy="50%"
+                  startAngle={90}
+                  endAngle={450}
                   innerRadius="52%"
                   outerRadius="78%"
                   paddingAngle={2}
@@ -235,10 +249,10 @@ function DistributorSharePieCard() {
               {isAllView ? (
                 <>
                   <p className="text-lg font-bold tabular-nums text-slate-900">
-                    {distributors.length}
+                    {entities.length}
                   </p>
                   <p className="text-[11px] font-medium text-slate-500">
-                    dealers
+                    {centerAllLabel}
                   </p>
                 </>
               ) : (
@@ -290,64 +304,77 @@ function DistributorSharePieCard() {
   );
 }
 
-function PlaceholderPieCard({
-  title,
-  subtitle,
-}: {
-  title: string;
-  subtitle: string;
-}) {
+function DistributorSharePieCard() {
+  const {
+    distributorStats,
+    distributorStatsStatus,
+    distributorStatsError,
+    selectedFinancialYear,
+  } = useAppSelector((state) => state.surgery);
+
+  const entities = useMemo(
+    () =>
+      (distributorStats?.distributorStats ?? []).map((item) => ({
+        name: item.distributorName,
+        totalSales: item.totalSales,
+      })),
+    [distributorStats],
+  );
+
   return (
-    <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-      <div className="mb-3">
-        <h3 className="text-sm font-semibold text-slate-900">{title}</h3>
-        <p className="mt-1 text-xs text-slate-500">{subtitle}</p>
-      </div>
+    <EntitySharePieCard
+      title="Dealer / Distributor share"
+      selectId="distributor-share-select"
+      allOptionLabel="All distributors"
+      emptyOptionLabel="No dealers"
+      centerAllLabel="dealers"
+      entityNoun="distributors"
+      loadingMessage="Loading dealer sales..."
+      emptyMessage="No dealer/distributor sales for this FY"
+      entities={entities}
+      totalSales={distributorStats?.summary.totalSales ?? 0}
+      status={distributorStatsStatus}
+      error={distributorStatsError}
+      financialYear={selectedFinancialYear}
+      dataKey={distributorStats?.financialYear}
+    />
+  );
+}
 
-      <div className="flex items-center gap-4">
-        <div className="h-52 w-52 shrink-0">
-          <ResponsiveContainer width="100%" height="100%">
-            <PieChart>
-              <Pie
-                data={PLACEHOLDER_DATA}
-                dataKey="value"
-                nameKey="name"
-                cx="50%"
-                cy="50%"
-                innerRadius="52%"
-                outerRadius="78%"
-                paddingAngle={2}
-                stroke="#ffffff"
-                strokeWidth={2}
-                isAnimationActive={false}
-              >
-                {PLACEHOLDER_DATA.map((entry, index) => (
-                  <Cell
-                    key={entry.name}
-                    fill={PLACEHOLDER_COLORS[index % PLACEHOLDER_COLORS.length]}
-                  />
-                ))}
-              </Pie>
-            </PieChart>
-          </ResponsiveContainer>
-        </div>
+function AssistantSharePieCard() {
+  const {
+    assistantStats,
+    assistantStatsStatus,
+    assistantStatsError,
+    selectedFinancialYear,
+  } = useAppSelector((state) => state.surgery);
 
-        <ul className="min-w-0 flex-1 space-y-2 text-sm">
-          {PLACEHOLDER_DATA.map((entry, index) => (
-            <li key={entry.name} className="flex items-center gap-2 text-slate-600">
-              <span
-                className="h-2.5 w-2.5 shrink-0 rounded-full"
-                style={{
-                  backgroundColor:
-                    PLACEHOLDER_COLORS[index % PLACEHOLDER_COLORS.length],
-                }}
-              />
-              <span className="truncate">{entry.name}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </article>
+  const entities = useMemo(
+    () =>
+      (assistantStats?.assistantStats ?? []).map((item) => ({
+        name: item.assistantName,
+        totalSales: item.totalSales,
+      })),
+    [assistantStats],
+  );
+
+  return (
+    <EntitySharePieCard
+      title="Assistant share"
+      selectId="assistant-share-select"
+      allOptionLabel="All assistants"
+      emptyOptionLabel="No assistants"
+      centerAllLabel="assistants"
+      entityNoun="assistants"
+      loadingMessage="Loading assistant sales..."
+      emptyMessage="No assistant sales for this FY"
+      entities={entities}
+      totalSales={assistantStats?.summary.totalSales ?? 0}
+      status={assistantStatsStatus}
+      error={assistantStatsError}
+      financialYear={selectedFinancialYear}
+      dataKey={assistantStats?.financialYear}
+    />
   );
 }
 
@@ -355,10 +382,7 @@ export function HeatmapRankingPieCharts() {
   return (
     <div className="grid gap-4 md:grid-cols-2">
       <DistributorSharePieCard />
-      <PlaceholderPieCard
-        title="Pie chart 2"
-        subtitle="Data coming next — placeholder UI"
-      />
+      <AssistantSharePieCard />
     </div>
   );
 }

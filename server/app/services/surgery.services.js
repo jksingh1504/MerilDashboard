@@ -232,7 +232,7 @@ async function getManagerSalesStats(financialYear) {
   };
 }
 
-async function getDistributorSalesStats(financialYear) {
+async function getGroupedSalesStats(financialYear, fieldName, statsKey) {
   const { fyStart, fyEnd, isEmpty } = parseFinancialYear(financialYear);
 
   if (isEmpty) {
@@ -240,7 +240,7 @@ async function getDistributorSalesStats(financialYear) {
       financialYear,
       period: { from: null, to: null },
       summary: { totalThr: 0, totalTkr: 0, totalSales: 0 },
-      distributorStats: [],
+      [statsKey]: [],
     };
   }
 
@@ -248,7 +248,7 @@ async function getDistributorSalesStats(financialYear) {
     surgeryDate: { $gte: fyStart, $lte: fyEnd },
   };
 
-  const [summaryAgg, distributorAgg] = await Promise.all([
+  const [summaryAgg, groupAgg] = await Promise.all([
     SurgeryRecord.aggregate([
       { $match: matchStage },
       {
@@ -268,12 +268,12 @@ async function getDistributorSalesStats(financialYear) {
       {
         $match: {
           ...matchStage,
-          distributor: { $nin: ["", null] },
+          [fieldName]: { $nin: ["", null, "--"] },
         },
       },
       {
         $group: {
-          _id: "$distributor",
+          _id: `$${fieldName}`,
           thr: {
             $sum: { $cond: [{ $eq: ["$surgeryType", "THR"] }, 1, 0] },
           },
@@ -293,12 +293,8 @@ async function getDistributorSalesStats(financialYear) {
     totalSales: 0,
   };
 
-  const distributorStats = distributorAgg.map((row) => ({
-    distributorName: row._id,
-    thr: row.thr,
-    tkr: row.tkr,
-    totalSales: row.totalSales,
-  }));
+  const nameKey =
+    fieldName === "distributor" ? "distributorName" : "assistantName";
 
   return {
     financialYear,
@@ -311,12 +307,30 @@ async function getDistributorSalesStats(financialYear) {
       totalTkr: summaryRow.tkr,
       totalSales: summaryRow.totalSales,
     },
-    distributorStats,
+    [statsKey]: groupAgg.map((row) => ({
+      [nameKey]: row._id,
+      thr: row.thr,
+      tkr: row.tkr,
+      totalSales: row.totalSales,
+    })),
   };
+}
+
+async function getDistributorSalesStats(financialYear) {
+  return getGroupedSalesStats(
+    financialYear,
+    "distributor",
+    "distributorStats",
+  );
+}
+
+async function getAssistantSalesStats(financialYear) {
+  return getGroupedSalesStats(financialYear, "assistedBy", "assistantStats");
 }
 
 module.exports = {
   getFinancialYearStatsService: getFinancialYearStats,
   getManagerSalesStatsService: getManagerSalesStats,
   getDistributorSalesStatsService: getDistributorSalesStats,
+  getAssistantSalesStatsService: getAssistantSalesStats,
 };

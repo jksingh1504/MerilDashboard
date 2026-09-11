@@ -5,6 +5,7 @@ const {
   getFinancialYearStats,
   getManagerSalesStats,
   getDistributorSalesStats,
+  getAssistantSalesStats,
   getSalesTargets,
   getSalesTarget,
   upsertSalesTarget,
@@ -52,6 +53,12 @@ router.get(
   "/distributor-sales/:financialYear",
   authenticate,
   getDistributorSalesStats,
+);
+
+router.get(
+  "/assistant-sales/:financialYear",
+  authenticate,
+  getAssistantSalesStats,
 );
 
 router.get("/sales-targets", authenticate, getSalesTargets);

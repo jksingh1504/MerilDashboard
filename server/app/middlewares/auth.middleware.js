@@ -3,6 +3,7 @@ const { AppError } = require("../utils/AppError");
 const errorMessages = require("../constants/errorMessage.constants");
 
 const TOKEN_COOKIE_NAME = "access_token";
+const REMEMBER_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 
 function getTokenFromRequest(req) {
   if (req.cookies?.[TOKEN_COOKIE_NAME]) {
@@ -33,27 +34,32 @@ function authenticate(req, res, next) {
   }
 }
 
-function setAuthCookie(res, token) {
+function getCookieBaseOptions() {
   const isProduction = process.env.NODE_ENV === "production";
 
-  res.cookie(TOKEN_COOKIE_NAME, token, {
+  return {
     httpOnly: true,
     secure: isProduction,
     sameSite: isProduction ? "none" : "lax",
-    maxAge: 5 * 24 * 60 * 60 * 1000,
     path: "/",
-  });
+  };
+}
+
+function setAuthCookie(res, token, options = {}) {
+  const rememberMe = Boolean(options.rememberMe);
+  const cookieOptions = {
+    ...getCookieBaseOptions(),
+  };
+
+  if (rememberMe) {
+    cookieOptions.maxAge = REMEMBER_MAX_AGE_MS;
+  }
+
+  res.cookie(TOKEN_COOKIE_NAME, token, cookieOptions);
 }
 
 function clearAuthCookie(res) {
-  const isProduction = process.env.NODE_ENV === "production";
-
-  res.clearCookie(TOKEN_COOKIE_NAME, {
-    httpOnly: true,
-    secure: isProduction,
-    sameSite: isProduction ? "none" : "lax",
-    path: "/",
-  });
+  res.clearCookie(TOKEN_COOKIE_NAME, getCookieBaseOptions());
 }
 
 module.exports = {

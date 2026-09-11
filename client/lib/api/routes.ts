@@ -19,6 +19,8 @@ export const API_ROUTES = {
       `${API_PREFIX}/surgery/manager-sales/${encodeURIComponent(financialYear)}`,
     distributorSales: (financialYear: string) =>
       `${API_PREFIX}/surgery/distributor-sales/${encodeURIComponent(financialYear)}`,
+    assistantSales: (financialYear: string) =>
+      `${API_PREFIX}/surgery/assistant-sales/${encodeURIComponent(financialYear)}`,
     salesTargets: `${API_PREFIX}/surgery/sales-targets`,
     salesTarget: (financialYear: string) =>
       `${API_PREFIX}/surgery/sales-target/${encodeURIComponent(financialYear)}`,

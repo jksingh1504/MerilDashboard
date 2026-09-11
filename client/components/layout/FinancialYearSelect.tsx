@@ -6,6 +6,7 @@ import {
   fetchFinancialYearStats,
   fetchManagerSalesStats,
   fetchDistributorSalesStats,
+  fetchAssistantSalesStats,
   fetchSalesTargets,
   setSelectedFinancialYear,
 } from "@/features/surgery/surgerySlice";
@@ -42,6 +43,9 @@ export function FinancialYearSelect() {
     );
     dispatch(
       fetchDistributorSalesStats({ financialYear: selectedFinancialYear }),
+    );
+    dispatch(
+      fetchAssistantSalesStats({ financialYear: selectedFinancialYear }),
     );
   }, [dispatch, selectedFinancialYear]);
 

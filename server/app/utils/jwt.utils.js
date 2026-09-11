@@ -3,16 +3,27 @@ const { AppError } = require("./AppError");
 const errorMessages = require("../constants/errorMessage.constants");
 
 const JWT_SECRET = process.env.JWT_SECRET;
-const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || "5d";
+const JWT_SESSION_EXPIRES_IN =
+  process.env.JWT_SESSION_EXPIRES_IN || "12h";
+const JWT_REMEMBER_EXPIRES_IN =
+  process.env.JWT_REMEMBER_EXPIRES_IN ||
+  process.env.JWT_EXPIRES_IN ||
+  "30d";
 
-function signAccessToken(payload) {
+function signAccessToken(payload, options = {}) {
   if (!JWT_SECRET) {
     throw new Error("JWT_SECRET is not defined in environment variables");
   }
 
+  const expiresIn = options.expiresIn || JWT_SESSION_EXPIRES_IN;
+
   return jwt.sign(payload, JWT_SECRET, {
-    expiresIn: JWT_EXPIRES_IN,
+    expiresIn,
   });
+}
+
+function getAuthTokenExpiry(rememberMe) {
+  return rememberMe ? JWT_REMEMBER_EXPIRES_IN : JWT_SESSION_EXPIRES_IN;
 }
 
 function verifyAccessToken(token) {
@@ -34,4 +45,7 @@ function verifyAccessToken(token) {
 module.exports = {
   signAccessToken,
   verifyAccessToken,
+  getAuthTokenExpiry,
+  JWT_SESSION_EXPIRES_IN,
+  JWT_REMEMBER_EXPIRES_IN,
 };

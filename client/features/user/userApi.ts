@@ -30,6 +30,7 @@ export async function createUserApi(payload: {
 export async function loginUserApi(payload: {
   email: string;
   password: string;
+  rememberMe?: boolean;
 }) {
   return apiRequest<ApiUserResponse>(API_ROUTES.user.login, {
     method: "POST",

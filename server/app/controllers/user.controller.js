@@ -4,7 +4,7 @@ const {
   getUserByIdService,
   getCurrentUserService,
 } = require("../services/user.services");
-const { signAccessToken } = require("../utils/jwt.utils");
+const { signAccessToken, getAuthTokenExpiry } = require("../utils/jwt.utils");
 const {
   setAuthCookie,
   clearAuthCookie,
@@ -23,17 +23,27 @@ async function createUser(req, res, next) {
 
 async function loginUser(req, res, next) {
   try {
+    const rememberMe = Boolean(req.body?.rememberMe);
     const user = await loginUserService(req.body);
 
-    const token = signAccessToken({
-      userId: user.id,
-      email: user.email,
-      userType: user.userType,
+    const expiresIn = getAuthTokenExpiry(rememberMe);
+    const token = signAccessToken(
+      {
+        userId: user.id,
+        email: user.email,
+        userType: user.userType,
+      },
+      { expiresIn },
+    );
+
+    setAuthCookie(res, token, { rememberMe });
+
+    return res.status(200).json({
+      success: true,
+      user,
+      token,
+      rememberMe,
     });
-
-    setAuthCookie(res, token);
-
-    return res.status(200).json({ success: true, user, token });
   } catch (error) {
     next(error);
   }

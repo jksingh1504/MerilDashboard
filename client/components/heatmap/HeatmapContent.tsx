@@ -2,7 +2,7 @@
 
 import { SalesHeatmap } from "@/components/heatmap/SalesHeatmap";
 import { MAP_HEIGHT, MAP_WIDTH, SIDE_CHARTS_HEIGHT } from "@/components/heatmap/heatmap.constants";
-import { fetchFinancialYearStats, fetchManagerSalesStats, fetchDistributorSalesStats } from "@/features/surgery/surgerySlice";
+import { fetchFinancialYearStats, fetchManagerSalesStats, fetchDistributorSalesStats, fetchAssistantSalesStats } from "@/features/surgery/surgerySlice";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 
 export function HeatmapContent() {
@@ -33,6 +33,11 @@ export function HeatmapContent() {
             );
             dispatch(
               fetchDistributorSalesStats({
+                financialYear: selectedFinancialYear,
+              }),
+            );
+            dispatch(
+              fetchAssistantSalesStats({
                 financialYear: selectedFinancialYear,
               }),
             );
