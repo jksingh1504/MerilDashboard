@@ -25,8 +25,10 @@ export function SearchableMultiSelect({
 }: SearchableMultiSelectProps) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const [highlightedIndex, setHighlightedIndex] = useState(0);
   const containerRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const optionRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   const filteredOptions = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
@@ -53,6 +55,27 @@ export function SearchableMultiSelect({
       return;
     }
 
+    const firstSelected = filteredOptions.findIndex((option) =>
+      values.includes(option),
+    );
+    setHighlightedIndex(firstSelected >= 0 ? firstSelected : 0);
+  }, [filteredOptions, open, query]);
+
+  useEffect(() => {
+    if (!open) {
+      return;
+    }
+
+    optionRefs.current[highlightedIndex]?.scrollIntoView({
+      block: "nearest",
+    });
+  }, [highlightedIndex, open]);
+
+  useEffect(() => {
+    if (!open) {
+      return;
+    }
+
     function handlePointerDown(event: MouseEvent) {
       if (
         containerRef.current &&
@@ -62,18 +85,10 @@ export function SearchableMultiSelect({
       }
     }
 
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        setOpen(false);
-      }
-    }
-
     document.addEventListener("mousedown", handlePointerDown);
-    document.addEventListener("keydown", handleKeyDown);
 
     return () => {
       document.removeEventListener("mousedown", handlePointerDown);
-      document.removeEventListener("keydown", handleKeyDown);
     };
   }, [open]);
 
@@ -90,10 +105,65 @@ export function SearchableMultiSelect({
     onChange([]);
   };
 
+  const moveHighlight = (delta: number) => {
+    if (filteredOptions.length === 0) {
+      return;
+    }
+
+    setHighlightedIndex((current) => {
+      const next = current + delta;
+      if (next < 0) {
+        return filteredOptions.length - 1;
+      }
+      if (next >= filteredOptions.length) {
+        return 0;
+      }
+      return next;
+    });
+  };
+
+  const handleListKeyDown = (event: React.KeyboardEvent) => {
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      moveHighlight(1);
+      return;
+    }
+
+    if (event.key === "ArrowUp") {
+      event.preventDefault();
+      moveHighlight(-1);
+      return;
+    }
+
+    if (event.key === "Home") {
+      event.preventDefault();
+      setHighlightedIndex(0);
+      return;
+    }
+
+    if (event.key === "End") {
+      event.preventDefault();
+      setHighlightedIndex(Math.max(0, filteredOptions.length - 1));
+      return;
+    }
+
+    if (event.key === "Enter") {
+      event.preventDefault();
+      const highlighted = filteredOptions[highlightedIndex];
+      if (highlighted) {
+        toggleValue(highlighted);
+      }
+      return;
+    }
+
+    if (event.key === "Escape") {
+      event.preventDefault();
+      setOpen(false);
+    }
+  };
+
   const selectedSummary =
-    values.length === 0
-      ? placeholder
-      : `${values.length} selected`;
+    values.length === 0 ? placeholder : `${values.length} selected`;
 
   return (
     <div className="block">
@@ -116,6 +186,16 @@ export function SearchableMultiSelect({
           aria-haspopup="listbox"
           aria-expanded={open}
           onClick={() => !disabled && setOpen((current) => !current)}
+          onKeyDown={(event) => {
+            if (disabled) {
+              return;
+            }
+
+            if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+              event.preventDefault();
+              setOpen(true);
+            }
+          }}
           disabled={disabled}
           className={cn(
             "flex min-h-10 w-full items-center justify-between rounded-xl border bg-white px-3 py-2 text-left text-sm outline-none transition",
@@ -166,6 +246,7 @@ export function SearchableMultiSelect({
                 type="search"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
+                onKeyDown={handleListKeyDown}
                 placeholder="Search products..."
                 className="h-9 w-full rounded-lg border border-slate-200 px-3 text-sm outline-none focus:border-indigo-300 focus:ring-2 focus:ring-indigo-100"
               />
@@ -175,12 +256,16 @@ export function SearchableMultiSelect({
               aria-multiselectable="true"
               className="max-h-52 overflow-y-auto py-1"
               aria-label={label}
+              onKeyDown={handleListKeyDown}
             >
               {filteredOptions.length === 0 ? (
-                <li className="px-3 py-2 text-sm text-slate-500">No matches found</li>
+                <li className="px-3 py-2 text-sm text-slate-500">
+                  No matches found
+                </li>
               ) : (
-                filteredOptions.map((option) => {
+                filteredOptions.map((option, index) => {
                   const isSelected = values.includes(option);
+                  const isHighlighted = index === highlightedIndex;
 
                   return (
                     <li key={option}>
@@ -188,9 +273,14 @@ export function SearchableMultiSelect({
                         type="button"
                         role="option"
                         aria-selected={isSelected}
+                        ref={(node) => {
+                          optionRefs.current[index] = node;
+                        }}
+                        onMouseEnter={() => setHighlightedIndex(index)}
                         onClick={() => toggleValue(option)}
                         className={cn(
-                          "flex w-full items-center gap-3 px-3 py-2 text-left text-sm transition hover:bg-indigo-50",
+                          "flex w-full items-center gap-3 px-3 py-2 text-left text-sm transition",
+                          isHighlighted && "bg-indigo-50",
                           isSelected && "bg-indigo-50/70",
                         )}
                       >
