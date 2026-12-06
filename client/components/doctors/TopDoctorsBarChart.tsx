@@ -57,7 +57,7 @@ export function TopDoctorsBarChart({
   financialYear,
   periodLabel,
 }: TopDoctorsBarChartProps) {
-  const [chartView, setChartView] = useState<ChartView>("split");
+  const [chartView, setChartView] = useState<ChartView>("total");
 
   const chartData = useMemo(
     () =>
@@ -94,14 +94,14 @@ export function TopDoctorsBarChart({
 
         <div className="inline-flex rounded-2xl border border-slate-200 bg-slate-50 p-1.5">
           <ToggleButton
-            active={chartView === "split"}
-            onClick={() => setChartView("split")}
-            label="THR / TKR"
-          />
-          <ToggleButton
             active={chartView === "total"}
             onClick={() => setChartView("total")}
             label="Total Sales"
+          />
+          <ToggleButton
+            active={chartView === "split"}
+            onClick={() => setChartView("split")}
+            label="THR / TKR"
           />
         </div>
       </div>

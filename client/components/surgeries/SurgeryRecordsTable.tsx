@@ -7,7 +7,8 @@ import {
   getCoreRowModel,
   useReactTable,
 } from "@tanstack/react-table";
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { AppIcon } from "@/components/AppIcon";
 import type { SurgeryRecordListItem } from "@/lib/surgery-records.types";
 import {
@@ -106,6 +107,91 @@ function SurgeryRecordCopyButton({
 }
 
 const columnHelper = createColumnHelper<SurgeryRecordListItem>();
+const DATA_COLUMN_WIDTH = 170;
+
+type OverflowTooltipState = {
+  text: string;
+  top: number;
+  left: number;
+  placement: "top" | "bottom";
+};
+
+function TruncatedCell({
+  value,
+  className,
+}: {
+  value: string;
+  className?: string;
+}) {
+  const textRef = useRef<HTMLSpanElement>(null);
+  const [tooltip, setTooltip] = useState<OverflowTooltipState | null>(null);
+
+  useEffect(() => {
+    if (!tooltip) {
+      return;
+    }
+
+    const dismiss = () => setTooltip(null);
+    window.addEventListener("scroll", dismiss, true);
+    window.addEventListener("resize", dismiss);
+
+    return () => {
+      window.removeEventListener("scroll", dismiss, true);
+      window.removeEventListener("resize", dismiss);
+    };
+  }, [tooltip]);
+
+  const handleMouseEnter = () => {
+    const element = textRef.current;
+    if (!element || element.scrollWidth <= element.clientWidth) {
+      return;
+    }
+
+    const rect = element.getBoundingClientRect();
+    const placement = rect.top < 72 ? "bottom" : "top";
+    const top = placement === "top" ? rect.top - 8 : rect.bottom + 8;
+    const left = Math.max(12, Math.min(rect.left, window.innerWidth - 336));
+
+    setTooltip({ text: value, top, left, placement });
+  };
+
+  const handleMouseLeave = () => {
+    setTooltip(null);
+  };
+
+  return (
+    <>
+      <span
+        ref={textRef}
+        onMouseEnter={handleMouseEnter}
+        onMouseLeave={handleMouseLeave}
+        className={
+          className
+            ? `block w-full truncate ${className}`
+            : "block w-full truncate"
+        }
+      >
+        {value}
+      </span>
+      {tooltip
+        ? createPortal(
+          <div
+            role="tooltip"
+            style={{ top: tooltip.top, left: tooltip.left }}
+            className={
+              tooltip.placement === "top"
+                ? "pointer-events-none fixed z-50 max-w-xs -translate-y-full break-words rounded-md bg-slate-800 px-2.5 py-1.5 text-xs font-medium text-white shadow-lg"
+                : "pointer-events-none fixed z-50 max-w-xs break-words rounded-md bg-slate-800 px-2.5 py-1.5 text-xs font-medium text-white shadow-lg"
+            }
+          >
+            {tooltip.text}
+          </div>,
+          document.body,
+        )
+        : null}
+    </>
+  );
+}
 
 function SurgeryTypeBadge({ value }: { value: "TKR" | "THR" }) {
   const isTkr = value === "TKR";
@@ -165,15 +251,21 @@ export function SurgeryRecordsTable({
       }),
       columnHelper.accessor("surgeryDate", {
         header: "Date",
-        cell: ({ getValue }) => formatSurgeryRecordDate(getValue()),
+        cell: ({ getValue }) => (
+          <TruncatedCell value={formatSurgeryRecordDate(getValue())} />
+        ),
       }),
       columnHelper.accessor("surgeon", {
         header: "Surgeon",
-        cell: ({ getValue }) => formatDisplayValue(getValue()),
+        cell: ({ getValue }) => (
+          <TruncatedCell value={formatDisplayValue(getValue())} />
+        ),
       }),
       columnHelper.accessor("hospital", {
         header: "Hospital",
-        cell: ({ getValue }) => formatDisplayValue(getValue()),
+        cell: ({ getValue }) => (
+          <TruncatedCell value={formatDisplayValue(getValue())} />
+        ),
       }),
       columnHelper.accessor("surgeryType", {
         header: "Type",
@@ -181,45 +273,63 @@ export function SurgeryRecordsTable({
       }),
       columnHelper.accessor("area", {
         header: "Area",
-        cell: ({ getValue }) => formatDisplayValue(getValue()),
+        cell: ({ getValue }) => (
+          <TruncatedCell value={formatDisplayValue(getValue())} />
+        ),
       }),
       columnHelper.accessor("assistedBy", {
         header: "Assistant",
-        cell: ({ getValue }) => formatDisplayValue(getValue()),
+        cell: ({ getValue }) => (
+          <TruncatedCell value={formatDisplayValue(getValue())} />
+        ),
       }),
       columnHelper.accessor("manager", {
         header: "Manager",
-        cell: ({ getValue }) => formatDisplayValue(getValue()),
+        cell: ({ getValue }) => (
+          <TruncatedCell value={formatDisplayValue(getValue())} />
+        ),
       }),
       columnHelper.accessor("brand", {
         header: "Brand",
-        cell: ({ getValue }) => formatDisplayValue(getValue()),
+        cell: ({ getValue }) => (
+          <TruncatedCell value={formatDisplayValue(getValue())} />
+        ),
       }),
       columnHelper.accessor("products", {
         header: "Products",
         cell: ({ getValue }) => (
-          <span className="block max-w-[220px] truncate text-slate-600">
-            {formatProductsSummary(getValue())}
-          </span>
+          <TruncatedCell
+            value={formatProductsSummary(getValue())}
+            className="text-slate-600"
+          />
+        ),
+      }),
+      columnHelper.accessor("distributor", {
+        header: "Dealer",
+        cell: ({ getValue }) => (
+          <TruncatedCell
+            value={formatDisplayValue(getValue())}
+            className="text-slate-600"
+          />
         ),
       }),
       ...(canUpdate
         ? [
-            columnHelper.display({
-              id: "actions",
-              header: "Actions",
-              cell: ({ row }) => (
-                <button
-                  type="button"
-                  onClick={() => onEditRecord?.(row.original)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700"
-                >
-                  <AppIcon name="navReports" width={14} height={14} />
-                  Edit
-                </button>
-              ),
-            }),
-          ]
+          columnHelper.display({
+            id: "actions",
+            header: "Actions",
+            cell: ({ row }) => (
+              <button
+                type="button"
+                onClick={() => onEditRecord?.(row.original)}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700"
+              >
+                <AppIcon name="navReports" width={14} height={14} />
+                Edit
+              </button>
+            ),
+          }),
+        ]
         : []),
     ],
     [canUpdate, hasCopyButton, onCopyRecord, onEditRecord],
@@ -256,11 +366,18 @@ export function SurgeryRecordsTable({
     );
   }
 
+  const viewColumnWidth = hasCopyButton ? 80 : 44;
+  const tableWidth =
+    viewColumnWidth + (columns.length - 1) * DATA_COLUMN_WIDTH;
+
   return (
     <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
       <div className="overflow-x-auto [transform:rotateX(180deg)]">
         <div className="[transform:rotateX(180deg)]">
-          <table className="min-w-full divide-y divide-slate-200 text-sm">
+          <table
+            style={{ width: `${tableWidth}px` }}
+            className="table-fixed divide-y divide-slate-200 text-sm"
+          >
             <thead className="bg-slate-50">
               {table.getHeaderGroups().map((headerGroup) => (
                 <tr key={headerGroup.id}>
@@ -271,17 +388,17 @@ export function SurgeryRecordsTable({
                       className={
                         header.column.id === "view"
                           ? hasCopyButton
-                            ? "w-20 px-2 py-3 text-center"
-                            : "w-11 px-2 py-3 text-center"
-                          : "whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500"
+                            ? "w-[80px] px-2 py-3 text-center"
+                            : "w-[44px] px-2 py-3 text-center"
+                          : "w-[170px] whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500"
                       }
                     >
                       {header.isPlaceholder
                         ? null
                         : flexRender(
-                            header.column.columnDef.header,
-                            header.getContext(),
-                          )}
+                          header.column.columnDef.header,
+                          header.getContext(),
+                        )}
                     </th>
                   ))}
                 </tr>
@@ -296,9 +413,9 @@ export function SurgeryRecordsTable({
                       className={
                         cell.column.id === "view"
                           ? hasCopyButton
-                            ? "w-20 px-2 py-3 text-center"
-                            : "w-11 px-2 py-3 text-center"
-                          : "whitespace-nowrap px-4 py-3 text-slate-700"
+                            ? "w-[80px] px-2 py-3 text-center"
+                            : "w-[44px] px-2 py-3 text-center"
+                          : "w-[170px] whitespace-nowrap px-4 py-3 text-slate-700"
                       }
                     >
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
