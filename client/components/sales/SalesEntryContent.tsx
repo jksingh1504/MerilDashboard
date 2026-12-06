@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { AppIcon } from "@/components/AppIcon";
 import { fetchMasterData } from "@/features/master-data/masterDataSlice";
 import { createSalesEntryApi } from "@/features/sales/salesEntryApi";
+import { clearCopiedSalesEntry } from "@/features/sales/salesEntrySlice";
 import type { SalesEntryFormValues } from "@/lib/validations/sales-entry.schema";
 import { toSalesEntryPayload } from "@/lib/validations/sales-entry.schema";
 import { SalesEntryForm } from "@/components/sales/SalesEntryForm";
@@ -15,6 +17,7 @@ export function SalesEntryContent() {
   const masterData = useAppSelector((state) => state.masterData.record);
   const loadStatus = useAppSelector((state) => state.masterData.status);
   const loadError = useAppSelector((state) => state.masterData.error);
+  const copiedEntry = useAppSelector((state) => state.salesEntry.copiedEntry);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -51,6 +54,7 @@ export function SalesEntryContent() {
 
     try {
       const response = await createSalesEntryApi(toSalesEntryPayload(pendingValues));
+      dispatch(clearCopiedSalesEntry());
       setSuccessMessage(response.message || "Sales entry saved successfully.");
       setReviewOpen(false);
       setPendingValues(null);
@@ -62,6 +66,13 @@ export function SalesEntryContent() {
     } finally {
       setIsSubmitting(false);
     }
+  };
+
+  const handleClearCopied = () => {
+    dispatch(clearCopiedSalesEntry());
+    setPendingValues(null);
+    setSubmitError(null);
+    setFormKey((current) => current + 1);
   };
 
   if (loadStatus === "loading" && !masterData) {
@@ -112,9 +123,30 @@ export function SalesEntryContent() {
         </div>
       ) : null}
 
+      {copiedEntry ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-sm text-indigo-800">
+          <div className="flex items-center gap-2">
+            <AppIcon name="actionCopy" width={16} height={16} />
+            <span>
+              Prefilled from a copied surgery record. Review the sale date and
+              details before submitting.
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={handleClearCopied}
+            disabled={isSubmitting}
+            className="cursor-pointer rounded-lg border border-indigo-200 bg-white px-3 py-1 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100 disabled:opacity-60"
+          >
+            Clear copied data
+          </button>
+        </div>
+      ) : null}
+
       <SalesEntryForm
-        key={formKey}
+        key={`${formKey}-${copiedEntry ? "copied" : "blank"}`}
         masterData={masterData}
+        defaultValues={copiedEntry ?? undefined}
         isSubmitting={isSubmitting}
         onReview={handleReview}
       />

@@ -1,10 +1,12 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AppIcon } from "@/components/AppIcon";
 import { Toast } from "@/components/layout/Toast";
 import { SurgeryRecordEditModal } from "@/components/surgeries/SurgeryRecordEditModal";
 import { SurgeryRecordsTable } from "@/components/surgeries/SurgeryRecordsTable";
+import { setCopiedSalesEntry } from "@/features/sales/salesEntrySlice";
 import { fetchSurgeryRecordsApi } from "@/features/surgery/surgeryRecordsApi";
 import { downloadSurgeryRecordsExportApi } from "@/features/surgery/surgeryRecordsExportApi";
 import { isAdminUser } from "@/lib/auth.utils";
@@ -13,7 +15,8 @@ import type {
   SurgeryRecordsPagination,
   SurgeryRecordsPermissions,
 } from "@/lib/surgery-records.types";
-import { useAppSelector } from "@/store/hooks";
+import { fromSurgeryRecordToFormValues } from "@/lib/validations/sales-entry.schema";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { getFinancialYearMonthOptions } from "@/lib/financial-year";
 
 const PAGE_SIZE = 25;
@@ -64,6 +67,8 @@ function buildPaginationItems(
 }
 
 export function SurgeriesContent() {
+  const router = useRouter();
+  const dispatch = useAppDispatch();
   const selectedFinancialYear = useAppSelector(
     (state) => state.surgery.selectedFinancialYear,
   );
@@ -173,6 +178,11 @@ export function SurgeriesContent() {
   const handleRecordUpdated = (message: string) => {
     setSuccessMessage(message);
     void loadRecords();
+  };
+
+  const handleCopyRecord = (record: SurgeryRecordListItem) => {
+    dispatch(setCopiedSalesEntry(fromSurgeryRecordToFormValues(record)));
+    router.push("/admin/sales-entry");
   };
 
   const handleDownloadExport = async () => {
@@ -357,6 +367,7 @@ export function SurgeriesContent() {
             canUpdate={canUpdate}
             isLoading={status === "loading"}
             onEditRecord={canUpdate ? setEditingRecord : undefined}
+            onCopyRecord={canUpdate ? handleCopyRecord : undefined}
           />
 
           {pagination.totalPages > 1 ? (

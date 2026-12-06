@@ -16,6 +16,7 @@
   "actionFilter": "mdi:filter-variant",
   "actionExport": "mdi:download-outline",
   "actionView": "mdi:eye-outline",
+  "actionCopy": "mdi:content-copy",
   "actionBack": "mdi:arrow-left",
   "badgeThr": "mdi:alpha-t-circle-outline",
   "badgeTkr": "mdi:alpha-k-circle-outline",

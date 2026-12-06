@@ -21,12 +21,15 @@ type SurgeryRecordsTableProps = {
   canUpdate: boolean;
   isLoading?: boolean;
   onEditRecord?: (record: SurgeryRecordListItem) => void;
+  onCopyRecord?: (record: SurgeryRecordListItem) => void;
 };
 
 function SurgeryRecordViewButton({
   record,
+  hasCopyButton,
 }: {
   record: SurgeryRecordListItem;
+  hasCopyButton: boolean;
 }) {
   const surgeon = formatDisplayValue(record.surgeon);
   const date = formatSurgeryRecordDate(record.surgeryDate);
@@ -51,9 +54,52 @@ function SurgeryRecordViewButton({
       </Link>
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute left-[calc(100%+8px)] top-1/2 z-20 -translate-y-1/2 whitespace-nowrap rounded-md bg-slate-800 px-2.5 py-1 text-[11px] font-medium text-white opacity-0 shadow-lg transition-opacity duration-150 group-hover/view:opacity-100 group-focus-within/view:opacity-100"
+        className={
+          hasCopyButton
+            ? "pointer-events-none absolute bottom-[calc(100%+6px)] left-0 z-20 whitespace-nowrap rounded-md bg-slate-800 px-2.5 py-1 text-[11px] font-medium text-white opacity-0 shadow-lg transition-opacity duration-150 group-hover/view:opacity-100 group-focus-within/view:opacity-100"
+            : "pointer-events-none absolute left-[calc(100%+8px)] top-1/2 z-20 -translate-y-1/2 whitespace-nowrap rounded-md bg-slate-800 px-2.5 py-1 text-[11px] font-medium text-white opacity-0 shadow-lg transition-opacity duration-150 group-hover/view:opacity-100 group-focus-within/view:opacity-100"
+        }
       >
         View details
+      </span>
+    </div>
+  );
+}
+
+function SurgeryRecordCopyButton({
+  record,
+  onCopy,
+}: {
+  record: SurgeryRecordListItem;
+  onCopy: (record: SurgeryRecordListItem) => void;
+}) {
+  const surgeon = formatDisplayValue(record.surgeon);
+  const date = formatSurgeryRecordDate(record.surgeryDate);
+  const ariaLabel =
+    surgeon !== "—"
+      ? `Copy surgery record for ${surgeon} on ${date} to sales entry`
+      : `Copy surgery record on ${date} to sales entry`;
+
+  return (
+    <div className="group/copy relative flex items-center justify-center">
+      <button
+        type="button"
+        onClick={() => onCopy(record)}
+        aria-label={ariaLabel}
+        className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-indigo-100/80 bg-indigo-50 text-indigo-600 transition-all duration-150 hover:border-indigo-200 hover:bg-indigo-100 hover:text-indigo-700 active:scale-95 active:bg-indigo-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300/70 focus-visible:ring-offset-1"
+      >
+        <AppIcon
+          name="actionCopy"
+          width={16}
+          height={16}
+          className="transition-transform duration-150 group-hover/copy:scale-105"
+        />
+      </button>
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute left-[calc(100%+8px)] top-1/2 z-20 -translate-y-1/2 whitespace-nowrap rounded-md bg-slate-800 px-2.5 py-1 text-[11px] font-medium text-white opacity-0 shadow-lg transition-opacity duration-150 group-hover/copy:opacity-100 group-focus-within/copy:opacity-100"
+      >
+        Copy to sales entry
       </span>
     </div>
   );
@@ -82,18 +128,40 @@ export function SurgeryRecordsTable({
   canUpdate,
   isLoading = false,
   onEditRecord,
+  onCopyRecord,
 }: SurgeryRecordsTableProps) {
+  const hasCopyButton = Boolean(onCopyRecord);
+
   const columns = useMemo(
     () => [
       columnHelper.display({
         id: "view",
         header: () => (
-          <span className="inline-flex items-center justify-center text-slate-300">
+          <span className="inline-flex items-center justify-center gap-2 text-slate-300">
             <AppIcon name="actionView" width={14} height={14} />
             <span className="sr-only">View</span>
+            {onCopyRecord ? (
+              <>
+                <AppIcon name="actionCopy" width={14} height={14} />
+                <span className="sr-only">Copy</span>
+              </>
+            ) : null}
           </span>
         ),
-        cell: ({ row }) => <SurgeryRecordViewButton record={row.original} />,
+        cell: ({ row }) => (
+          <div className="flex items-center justify-center gap-1.5">
+            <SurgeryRecordViewButton
+              record={row.original}
+              hasCopyButton={hasCopyButton}
+            />
+            {onCopyRecord ? (
+              <SurgeryRecordCopyButton
+                record={row.original}
+                onCopy={onCopyRecord}
+              />
+            ) : null}
+          </div>
+        ),
       }),
       columnHelper.accessor("surgeryDate", {
         header: "Date",
@@ -154,7 +222,7 @@ export function SurgeryRecordsTable({
           ]
         : []),
     ],
-    [canUpdate, onEditRecord],
+    [canUpdate, hasCopyButton, onCopyRecord, onEditRecord],
   );
 
   const table = useReactTable({
@@ -202,7 +270,9 @@ export function SurgeryRecordsTable({
                       scope="col"
                       className={
                         header.column.id === "view"
-                          ? "w-11 px-2 py-3 text-center"
+                          ? hasCopyButton
+                            ? "w-20 px-2 py-3 text-center"
+                            : "w-11 px-2 py-3 text-center"
                           : "whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500"
                       }
                     >
@@ -225,7 +295,9 @@ export function SurgeryRecordsTable({
                       key={cell.id}
                       className={
                         cell.column.id === "view"
-                          ? "w-11 px-2 py-3 text-center"
+                          ? hasCopyButton
+                            ? "w-20 px-2 py-3 text-center"
+                            : "w-11 px-2 py-3 text-center"
                           : "whitespace-nowrap px-4 py-3 text-slate-700"
                       }
                     >
