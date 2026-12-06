@@ -25,6 +25,13 @@ module.exports = {
   EMAIL_ALREADY_REGISTERED: "An account with this email already exists.",
   USERNAME_ALREADY_TAKEN: "This username is already taken.",
   SIGNUP_SESSION_NOT_FOUND: "Signup session not found. Please start again.",
+  PASSWORD_RESET_SENT:
+    "If an account exists for this email, a reset code has been sent.",
+  PASSWORD_RESET_SESSION_NOT_FOUND:
+    "Reset session not found or the code is invalid. Please request a new code.",
+  PASSWORD_RESET_SUCCESS: "Password updated. You can sign in with the new password.",
+  OTP_RESET_ATTEMPTS_EXCEEDED:
+    "Too many invalid attempts. Please request a new reset code.",
   INVALID_SALES_TARGET: "Sales target must be a positive number.",
   INVALID_FINANCIAL_YEAR: "Invalid financial year format.",
   MASTER_DATA_NOT_FOUND: "Master data record not found.",

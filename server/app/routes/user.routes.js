@@ -13,9 +13,17 @@ const {
   resendSignupOtp,
   verifySignupOtp,
 } = require("../controllers/signup.controller");
+const {
+  requestPasswordReset,
+  resendPasswordResetOtp,
+  resetPassword,
+} = require("../controllers/passwordReset.controller");
 const { authenticate } = require("../middlewares/auth.middleware");
 
 router.post("/user/login", loginUser);
+router.post("/user/password/forgot", requestPasswordReset);
+router.post("/user/password/resend-otp", resendPasswordResetOtp);
+router.post("/user/password/reset", resetPassword);
 router.post("/user/logout", logoutUser);
 router.post("/user/signup/request-otp", requestSignupOtp);
 router.post("/user/signup/resend-otp", resendSignupOtp);

@@ -9,6 +9,9 @@ export const API_ROUTES = {
     signupRequestOtp: `${API_PREFIX}/user/signup/request-otp`,
     signupResendOtp: `${API_PREFIX}/user/signup/resend-otp`,
     signupVerifyOtp: `${API_PREFIX}/user/signup/verify-otp`,
+    forgotPassword: `${API_PREFIX}/user/password/forgot`,
+    resendPasswordOtp: `${API_PREFIX}/user/password/resend-otp`,
+    resetPassword: `${API_PREFIX}/user/password/reset`,
     byId: (userId: string) =>
       `${API_PREFIX}/user/${encodeURIComponent(userId)}`,
   },

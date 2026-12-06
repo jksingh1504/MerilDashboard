@@ -156,4 +156,58 @@ async function sendMasterDataOtpEmail({ email, otp, username, categoryLabel }) {
   }
 }
 
-module.exports = { sendSignupOtpEmail, sendMasterDataOtpEmail };
+async function sendPasswordResetOtpEmail({ email, otp, username }) {
+  const from =
+    getEnv("SMTP_FROM") || getEnv("SMTP_USER") || "noreply@meril.local";
+  const subject = "Meril Dashboard - Password Reset Code";
+  const greeting = username ? `Hello ${username},` : "Hello,";
+  const text = [
+    greeting,
+    "",
+    "Use this code to reset your Meril Dashboard password:",
+    otp,
+    "",
+    "This code expires in 2 minutes.",
+    "",
+    "If you did not request a password reset, you can ignore this email.",
+  ].join("\n");
+
+  const html = `
+    <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #0f172a;">
+      <p>${greeting}</p>
+      <p>Use this code to reset your Meril Dashboard password:</p>
+      <p style="font-size: 28px; font-weight: 700; letter-spacing: 6px; color: #4f46e5;">${otp}</p>
+      <p>This code expires in <strong>2 minutes</strong>.</p>
+      <p style="color: #64748b; font-size: 13px;">If you did not request a password reset, you can ignore this email.</p>
+    </div>
+  `;
+
+  const transporter = await getMailTransporter();
+
+  if (!transporter) {
+    console.log(`[DEV] Password reset OTP for ${email}: ${otp}`);
+    return { delivered: false, devMode: true };
+  }
+
+  try {
+    const info = await transporter.sendMail({
+      from,
+      to: email,
+      subject,
+      text,
+      html,
+    });
+
+    return { delivered: true, devMode: false, messageId: info.messageId };
+  } catch (error) {
+    console.error("[mail] Failed to send password reset OTP email:", error.message);
+    console.log(`[DEV] Password reset OTP for ${email}: ${otp}`);
+    return { delivered: false, devMode: true };
+  }
+}
+
+module.exports = {
+  sendSignupOtpEmail,
+  sendMasterDataOtpEmail,
+  sendPasswordResetOtpEmail,
+};

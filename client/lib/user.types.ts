@@ -27,6 +27,19 @@ export type SignupOtpResponse = {
   message: string;
 };
 
+export type PasswordResetOtpResponse = {
+  success: boolean;
+  email: string;
+  expiresInSeconds: number;
+  message: string;
+};
+
+export type ResetPasswordResponse = {
+  success: boolean;
+  email: string;
+  message: string;
+};
+
 const userTypeLabels: Record<UserType, string> = {
   client: "Client",
   admin: "Administrator",

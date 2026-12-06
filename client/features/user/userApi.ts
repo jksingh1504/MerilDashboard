@@ -1,6 +1,11 @@
 import { apiRequest } from "@/lib/api/client";
 import { API_ROUTES } from "@/lib/api/routes";
-import type { ApiUserResponse, SignupOtpResponse } from "@/lib/user.types";
+import type {
+  ApiUserResponse,
+  PasswordResetOtpResponse,
+  ResetPasswordResponse,
+  SignupOtpResponse,
+} from "@/lib/user.types";
 
 export async function fetchCurrentUserApi() {
   return apiRequest<ApiUserResponse>(API_ROUTES.user.me, {
@@ -73,6 +78,40 @@ export async function verifySignupOtpApi(payload: {
   otp: string;
 }) {
   return apiRequest<ApiUserResponse>(API_ROUTES.user.signupVerifyOtp, {
+    method: "POST",
+    body: JSON.stringify(payload),
+    skipAuthRedirect: true,
+  });
+}
+
+export async function requestPasswordResetApi(payload: { email: string }) {
+  return apiRequest<PasswordResetOtpResponse>(
+    API_ROUTES.user.forgotPassword,
+    {
+      method: "POST",
+      body: JSON.stringify(payload),
+      skipAuthRedirect: true,
+    },
+  );
+}
+
+export async function resendPasswordResetOtpApi(payload: { email: string }) {
+  return apiRequest<PasswordResetOtpResponse>(
+    API_ROUTES.user.resendPasswordOtp,
+    {
+      method: "POST",
+      body: JSON.stringify(payload),
+      skipAuthRedirect: true,
+    },
+  );
+}
+
+export async function resetPasswordApi(payload: {
+  email: string;
+  otp: string;
+  password: string;
+}) {
+  return apiRequest<ResetPasswordResponse>(API_ROUTES.user.resetPassword, {
     method: "POST",
     body: JSON.stringify(payload),
     skipAuthRedirect: true,
