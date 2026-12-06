@@ -21,7 +21,7 @@ const adminNavItems = [
   {
     label: "Sales Entry",
     href: "/admin/sales-entry",
-    icon: "navSurgeries" as const,
+    icon: "navSalesEntry" as const,
   },
   {
     label: "Master Data",

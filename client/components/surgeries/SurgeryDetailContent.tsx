@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { AppIcon } from "@/components/AppIcon";
 import { Toast } from "@/components/layout/Toast";
 import { SurgeryRecordEditModal } from "@/components/surgeries/SurgeryRecordEditModal";
+import { setCopiedSalesEntry } from "@/features/sales/salesEntrySlice";
 import { fetchSurgeryRecordByIdApi } from "@/features/surgery/surgeryRecordsApi";
 import { isAdminUser } from "@/lib/auth.utils";
 import type { SurgeryRecordListItem } from "@/lib/surgery-records.types";
@@ -12,7 +14,8 @@ import {
   formatDisplayValue,
   formatSurgeryRecordDate,
 } from "@/lib/surgery-records.utils";
-import { useAppSelector } from "@/store/hooks";
+import { fromSurgeryRecordToFormValues } from "@/lib/validations/sales-entry.schema";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
 
 type SurgeryDetailContentProps = {
   recordId: string;
@@ -105,6 +108,8 @@ function ProductsSection({ products }: { products: SurgeryRecordListItem["produc
 }
 
 export function SurgeryDetailContent({ recordId }: SurgeryDetailContentProps) {
+  const router = useRouter();
+  const dispatch = useAppDispatch();
   const profile = useAppSelector((state) => state.user.profile);
   const masterData = useAppSelector((state) => state.masterData.record);
   const isAdmin = isAdminUser(profile);
@@ -144,6 +149,15 @@ export function SurgeryDetailContent({ recordId }: SurgeryDetailContentProps) {
   const handleRecordUpdated = (message: string) => {
     setSuccessMessage(message);
     void loadRecord({ silent: true });
+  };
+
+  const handleCopyRecord = () => {
+    if (!record) {
+      return;
+    }
+
+    dispatch(setCopiedSalesEntry(fromSurgeryRecordToFormValues(record)));
+    router.push("/admin/sales-entry");
   };
 
   if (status === "loading") {
@@ -198,14 +212,24 @@ export function SurgeryDetailContent({ recordId }: SurgeryDetailContentProps) {
           Back to surgeries
         </Link>
         {canUpdate ? (
-          <button
-            type="button"
-            onClick={() => setEditOpen(true)}
-            className="inline-flex items-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2 text-sm font-medium text-indigo-700 transition hover:bg-indigo-100"
-          >
-            <AppIcon name="navReports" width={16} height={16} />
-            Edit this entry
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={handleCopyRecord}
+              className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-sm font-semibold text-emerald-700 shadow-sm transition hover:border-emerald-300 hover:bg-emerald-100 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2"
+            >
+              <AppIcon name="actionCopy" width={16} height={16} />
+              Copy to sales entry
+            </button>
+            <button
+              type="button"
+              onClick={() => setEditOpen(true)}
+              className="inline-flex items-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2 text-sm font-medium text-indigo-700 transition hover:bg-indigo-100"
+            >
+              <AppIcon name="navReports" width={16} height={16} />
+              Edit this entry
+            </button>
+          </div>
         ) : null}
       </div>
 

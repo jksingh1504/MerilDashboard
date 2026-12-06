@@ -5,6 +5,7 @@
   "navDoctors": "mdi:doctor",
   "navReports": "mdi:file-chart-outline",
   "navHeatmap": "mdi:map-legend",
+  "navSalesEntry": "mdi:clipboard-plus-outline",
   "statTotalSales": "mdi:chart-line",
   "statThr": "mdi:bone",
   "statTkr": "mdi:human-male",
