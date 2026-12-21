@@ -77,7 +77,7 @@ export function SalesBarChart({
           </div>
         </div>
 
-        <div className="inline-flex shrink-0 rounded-xl border border-slate-200 bg-slate-50 p-1">
+        <div className="inline-flex shrink-0 rounded-full border border-amber-200 bg-amber-50/80 p-1">
           <ToggleButton
             active={chartView === "total"}
             onClick={() => setChartView("total")}
@@ -199,10 +199,10 @@ function ToggleButton({ active, label, onClick }: ToggleButtonProps) {
       type="button"
       onClick={onClick}
       className={cn(
-        "min-w-0 cursor-pointer whitespace-nowrap rounded-lg px-2 py-1.5 text-xs font-semibold transition",
+        "min-w-0 cursor-pointer whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold transition-colors duration-200",
         active
-          ? "bg-indigo-600 text-white shadow-sm"
-          : "text-slate-600 hover:bg-white hover:text-indigo-700",
+          ? "bg-amber-300 text-amber-950 shadow-sm hover:bg-amber-400"
+          : "text-slate-600 hover:bg-amber-100 hover:text-amber-900",
       )}
     >
       {label}
