@@ -268,7 +268,7 @@ export function SurgeryRecordsTable({
         ),
       }),
       columnHelper.accessor("surgeryType", {
-        header: "Type",
+        header: "Case",
         cell: ({ getValue }) => <SurgeryTypeBadge value={getValue()} />,
       }),
       columnHelper.accessor("area", {
