@@ -224,7 +224,7 @@ export function SurgeriesContent() {
       ) : null}
 
       <section className="rounded-2xl border border-slate-200 bg-white p-4">
-        <div className="grid gap-3 lg:grid-cols-[minmax(0,1.4fr)_repeat(3,minmax(0,0.7fr))]">
+        <div className="grid gap-3 lg:grid-cols-[minmax(0,1.4fr)_repeat(3,minmax(0,0.7fr))_auto]">
           <label className="block">
             <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500">
               Search
@@ -298,21 +298,21 @@ export function SurgeriesContent() {
               ))}
             </select>
           </label>
-        </div>
-        <div className="mt-3 flex justify-end">
-          <button
-            type="button"
-            onClick={() => void handleDownloadExport()}
-            disabled={isExporting || status === "loading"}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {isExporting ? (
-              <span className="h-4 w-4 animate-spin rounded-full border-2 border-emerald-200 border-t-emerald-600" />
-            ) : (
-              <AppIcon name="actionExport" width={16} height={16} />
-            )}
-            {isExporting ? "Preparing Excel..." : "Download Excel"}
-          </button>
+          <div className="flex items-end">
+            <button
+              type="button"
+              onClick={() => void handleDownloadExport()}
+              disabled={isExporting || status === "loading"}
+              className="inline-flex w-full cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-medium text-slate-700 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {isExporting ? (
+                <span className="h-4 w-4 animate-spin rounded-full border-2 border-emerald-200 border-t-emerald-600" />
+              ) : (
+                <AppIcon name="actionExport" width={16} height={16} />
+              )}
+              {isExporting ? "Preparing Excel..." : "Download Excel"}
+            </button>
+          </div>
         </div>
       </section>
 
