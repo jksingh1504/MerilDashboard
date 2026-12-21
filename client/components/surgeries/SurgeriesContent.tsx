@@ -379,7 +379,7 @@ export function SurgeriesContent() {
                       aria-current={isActive ? "page" : undefined}
                       className={
                         isActive
-                          ? "min-w-7 rounded-lg bg-indigo-600 px-2 py-1 text-xs font-medium text-white"
+                          ? "min-w-7 cursor-pointer rounded-lg bg-indigo-600 px-2 py-1 text-xs font-medium text-white"
                           : "min-w-7 rounded-lg border border-slate-200 px-2 py-1 text-xs font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
                       }
                     >

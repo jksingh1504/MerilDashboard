@@ -13,7 +13,6 @@ import { AppIcon } from "@/components/AppIcon";
 import type { SurgeryRecordListItem } from "@/lib/surgery-records.types";
 import {
   formatDisplayValue,
-  formatProductsSummary,
   formatSurgeryRecordDate,
 } from "@/lib/surgery-records.utils";
 
@@ -193,6 +192,27 @@ function TruncatedCell({
   );
 }
 
+function ProductsCell({
+  products,
+}: {
+  products: SurgeryRecordListItem["products"];
+}) {
+  const values = products.flatMap((slot) =>
+    slot.entries.map((entry) => entry.value).filter(Boolean),
+  );
+
+  if (values.length === 0) {
+    return <span className="text-slate-400">—</span>;
+  }
+
+  return (
+    <TruncatedCell
+      value={values.length > 0 ? values.join(", ") : "—"}
+      className="text-slate-600"
+    />
+  );
+}
+
 function SurgeryTypeBadge({ value }: { value: "TKR" | "THR" }) {
   const isTkr = value === "TKR";
 
@@ -306,12 +326,7 @@ export function SurgeryRecordsTable({
       }),
       columnHelper.accessor("products", {
         header: "Products",
-        cell: ({ getValue }) => (
-          <TruncatedCell
-            value={formatProductsSummary(getValue())}
-            className="text-slate-600"
-          />
-        ),
+        cell: ({ getValue }) => <ProductsCell products={getValue()} />,
       }),
       ...(canUpdate
         ? [
