@@ -122,13 +122,15 @@ export function TopDoctorsBarChart({
               layout="vertical"
               data={chartData}
               margin={{ top: 8, right: 40, left: 8, bottom: 8 }}
-              barGap={4}
-              barCategoryGap="18%"
+              barGap={8}
+              barCategoryGap={4}
             >
               <CartesianGrid
-                strokeDasharray="3 3"
-                stroke="#e2e8f0"
-                horizontal={false}
+                strokeDasharray="2 4"
+                stroke="#cbd5e1"
+                strokeOpacity={0.55}
+                horizontal
+                vertical={false}
               />
               <XAxis
                 type="number"
@@ -172,7 +174,7 @@ export function TopDoctorsBarChart({
                     name="THR"
                     fill="#a855f7"
                     radius={[0, 8, 8, 0]}
-                    maxBarSize={5.4}
+                    maxBarSize={11.4}
                   >
                     <LabelList
                       dataKey="thr"
@@ -201,7 +203,7 @@ export function TopDoctorsBarChart({
                   dataKey="totalSurgeries"
                   name="Total Surgeries"
                   radius={[0, 8, 8, 0]}
-                  maxBarSize={8.4}
+                  maxBarSize={14.4}
                 >
                   {chartData.map((entry, index) => (
                     <Cell
