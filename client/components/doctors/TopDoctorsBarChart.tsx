@@ -126,11 +126,9 @@ export function TopDoctorsBarChart({
               barCategoryGap={4}
             >
               <CartesianGrid
-                strokeDasharray="2 4"
-                stroke="#cbd5e1"
-                strokeOpacity={0.55}
-                horizontal
-                vertical={false}
+                strokeDasharray="3 3"
+                stroke="#e2e8f0"
+                horizontal={false}
               />
               <XAxis
                 type="number"
