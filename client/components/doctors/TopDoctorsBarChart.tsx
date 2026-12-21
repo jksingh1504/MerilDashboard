@@ -122,15 +122,13 @@ export function TopDoctorsBarChart({
               layout="vertical"
               data={chartData}
               margin={{ top: 8, right: 40, left: 8, bottom: 8 }}
-              barGap={8}
-              barCategoryGap={4}
+              barGap={4}
+              barCategoryGap={8}
             >
               <CartesianGrid
-                strokeDasharray="2 4"
-                stroke="#cbd5e1"
-                strokeOpacity={0.55}
-                horizontal
-                vertical={false}
+                strokeDasharray="3 3"
+                stroke="#e2e8f0"
+                horizontal={false}
               />
               <XAxis
                 type="number"
