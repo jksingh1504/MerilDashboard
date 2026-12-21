@@ -77,7 +77,14 @@ export function SalesBarChart({
           </div>
         </div>
 
-        <div className="inline-flex shrink-0 rounded-full border border-amber-200 bg-amber-50/80 p-1">
+        <div className="relative inline-grid shrink-0 grid-cols-2 rounded-full border border-amber-200 bg-amber-50/80 p-1">
+          <span
+            aria-hidden="true"
+            className={cn(
+              "pointer-events-none absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded-full bg-amber-300 shadow-sm transition-transform duration-300 ease-in-out motion-reduce:transition-none",
+              chartView === "split" && "translate-x-full",
+            )}
+          />
           <ToggleButton
             active={chartView === "total"}
             onClick={() => setChartView("total")}
@@ -198,11 +205,12 @@ function ToggleButton({ active, label, onClick }: ToggleButtonProps) {
     <button
       type="button"
       onClick={onClick}
+      aria-pressed={active}
       className={cn(
-        "min-w-0 cursor-pointer whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold transition-colors duration-200",
+        "relative z-10 w-full cursor-pointer whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold transition-colors duration-200",
         active
-          ? "bg-amber-300 text-amber-950 shadow-sm hover:bg-amber-400"
-          : "text-slate-600 hover:bg-amber-100 hover:text-amber-900",
+          ? "text-amber-950"
+          : "text-slate-600 hover:text-amber-900",
       )}
     >
       {label}
