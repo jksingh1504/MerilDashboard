@@ -206,13 +206,10 @@ function ProductsCell({
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-x-1 text-slate-600">
-      {values.map((value, index) => (
-        <span key={`${index}-${value}`} className="break-words">
-          {value}{index < values.length - 1 ? "," : ""}
-        </span>
-      ))}
-    </div>
+    <TruncatedCell
+      value={values.length > 0 ? values.join(", ") : "—"}
+      className="text-slate-600"
+    />
   );
 }
 
@@ -439,7 +436,7 @@ export function SurgeryRecordsTable({
                             ? "w-[80px] px-2 py-3 text-center"
                             : "w-[44px] px-2 py-3 text-center"
                           : cell.column.id === "products"
-                            ? "w-[340px] whitespace-normal px-4 py-3 text-slate-700"
+                            ? "w-[340px] whitespace-nowrap px-4 py-3 text-slate-700"
                             : "w-[170px] whitespace-nowrap px-4 py-3 text-slate-700"
                       }
                     >
