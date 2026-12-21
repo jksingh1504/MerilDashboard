@@ -217,44 +217,6 @@ export function SurgeriesContent() {
         onDismiss={() => setSuccessMessage(null)}
       />
 
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <p className="text-sm text-slate-500">
-            {pagination.total.toLocaleString("en-IN")} records for{" "}
-            {selectedFinancialYear}
-            {month
-              ? ` · ${monthOptions.find((option) => option.value === month)?.label ?? month}`
-              : ""}
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => void handleDownloadExport()}
-            disabled={isExporting || status === "loading"}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {isExporting ? (
-              <span className="h-4 w-4 animate-spin rounded-full border-2 border-emerald-200 border-t-emerald-600" />
-            ) : (
-              <AppIcon name="actionExport" width={16} height={16} />
-            )}
-            {isExporting ? "Preparing Excel..." : "Download Excel"}
-          </button>
-          {!canUpdate ? (
-            <div className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-600">
-              <AppIcon name="navReports" width={16} height={16} />
-              Read-only view
-            </div>
-          ) : (
-            <div className="inline-flex items-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2 text-sm text-indigo-700">
-              <AppIcon name="navSurgeries" width={16} height={16} />
-              Admin — click Edit on a row to update
-            </div>
-          )}
-        </div>
-      </div>
-
       {exportError ? (
         <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
           {exportError}
@@ -337,6 +299,21 @@ export function SurgeriesContent() {
             </select>
           </label>
         </div>
+        <div className="mt-3 flex justify-end">
+          <button
+            type="button"
+            onClick={() => void handleDownloadExport()}
+            disabled={isExporting || status === "loading"}
+            className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {isExporting ? (
+              <span className="h-4 w-4 animate-spin rounded-full border-2 border-emerald-200 border-t-emerald-600" />
+            ) : (
+              <AppIcon name="actionExport" width={16} height={16} />
+            )}
+            {isExporting ? "Preparing Excel..." : "Download Excel"}
+          </button>
+        </div>
       </section>
 
       {status === "failed" ? (
@@ -362,14 +339,6 @@ export function SurgeriesContent() {
             </div>
           ) : null}
 
-          <SurgeryRecordsTable
-            records={records}
-            canUpdate={canUpdate}
-            isLoading={status === "loading"}
-            onEditRecord={canUpdate ? setEditingRecord : undefined}
-            onCopyRecord={canUpdate ? handleCopyRecord : undefined}
-          />
-
           {pagination.totalPages > 1 ? (
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3">
               <p className="text-sm text-slate-500">
@@ -382,7 +351,7 @@ export function SurgeriesContent() {
                   type="button"
                   onClick={() => setPage((current) => Math.max(1, current - 1))}
                   disabled={page <= 1 || status === "loading"}
-                  className="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="cursor-pointer rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Previous
                 </button>
@@ -435,6 +404,16 @@ export function SurgeriesContent() {
               </div>
             </div>
           ) : null}
+
+          <SurgeryRecordsTable
+            records={records}
+            canUpdate={canUpdate}
+            isLoading={status === "loading"}
+            onEditRecord={canUpdate ? setEditingRecord : undefined}
+            onCopyRecord={canUpdate ? handleCopyRecord : undefined}
+          />
+
+
         </>
       )}
 
