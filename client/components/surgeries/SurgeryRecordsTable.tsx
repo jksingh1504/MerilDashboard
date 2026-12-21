@@ -382,10 +382,12 @@ export function SurgeryRecordsTable({
   }
 
   const viewColumnWidth = hasCopyButton ? 80 : 44;
+  const caseColumnWidth = DATA_COLUMN_WIDTH / 2;
   const productsColumnWidth = DATA_COLUMN_WIDTH * 2;
   const tableWidth =
     viewColumnWidth +
     (columns.length - 1) * DATA_COLUMN_WIDTH +
+    (caseColumnWidth - DATA_COLUMN_WIDTH) +
     (productsColumnWidth - DATA_COLUMN_WIDTH);
 
   return (
@@ -408,7 +410,9 @@ export function SurgeryRecordsTable({
                           ? hasCopyButton
                             ? "w-[80px] px-2 py-3 text-center"
                             : "w-[44px] px-2 py-3 text-center"
-                          : header.column.id === "products"
+                          : header.column.id === "surgeryType"
+                            ? "w-[85px] whitespace-nowrap px-2 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500"
+                            : header.column.id === "products"
                             ? "w-[340px] whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500"
                             : "w-[170px] whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500"
                       }
@@ -435,7 +439,9 @@ export function SurgeryRecordsTable({
                           ? hasCopyButton
                             ? "w-[80px] px-2 py-3 text-center"
                             : "w-[44px] px-2 py-3 text-center"
-                          : cell.column.id === "products"
+                          : cell.column.id === "surgeryType"
+                            ? "w-[85px] whitespace-nowrap px-2 py-3 text-slate-700"
+                            : cell.column.id === "products"
                             ? "w-[340px] whitespace-nowrap px-4 py-3 text-slate-700"
                             : "w-[170px] whitespace-nowrap px-4 py-3 text-slate-700"
                       }
