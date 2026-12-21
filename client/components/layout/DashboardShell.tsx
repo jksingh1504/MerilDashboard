@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AppIcon } from "@/components/AppIcon";
@@ -43,6 +44,7 @@ export function DashboardShell({
   subtitle = "Financial year overview with monthly sales and records",
   showFinancialYearSelect = true,
 }: DashboardShellProps) {
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const pathname = usePathname();
   const profile = useAppSelector((state) => state.user.profile);
   const isAdmin = isAdminUser(profile);
@@ -53,8 +55,11 @@ export function DashboardShell({
       <UserProfileLoader />
       <MasterDataLoader />
       <div className="mx-auto flex min-h-screen max-w-350">
-        <aside className="sticky top-0 hidden h-screen w-64 shrink-0 overflow-y-auto border-r border-slate-200 bg-white p-6 lg:block">
-          <div className="mb-8 -mt-4 flex flex-col items-center text-center">
+        <aside
+          id="dashboard-sidebar"
+          className={`sticky top-0 z-10 h-screen shrink-0 border-r border-slate-200 bg-white py-6 transition-[width] duration-200 ${sidebarOpen ? "w-64 px-6" : "w-16 px-2"}`}
+        >
+          <div className={`mb-8 -mt-4 flex h-20 flex-col items-center justify-center text-center ${sidebarOpen ? "" : "hidden"}`}>
             <MerilBrandLogo size="lg" priority plain />
             <p className="mt-1 text-xs text-slate-500">
               Chhattisgarh Dashboard
@@ -72,14 +77,16 @@ export function DashboardShell({
                 <Link
                   key={item.label}
                   href={item.href}
-                  className={
-                    isActive
-                      ? "flex w-full items-center gap-3 rounded-xl bg-indigo-50 px-3 py-2.5 text-sm font-medium text-indigo-700"
-                      : "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-50"
-                  }
+                  aria-label={item.label}
+                  aria-current={isActive ? "page" : undefined}
+                  className={`group relative flex w-full items-center rounded-xl py-2.5 text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-indigo-600 ${sidebarOpen ? "gap-3 px-3" : "justify-center px-2"} ${isActive ? "bg-indigo-50 text-indigo-700" : "text-slate-600 hover:bg-slate-50"}`}
                 >
                   <AppIcon name={item.icon} width={20} height={20} />
-                  {item.label}
+                  {sidebarOpen ? <span>{item.label}</span> : (
+                    <span aria-hidden="true" className="pointer-events-none absolute left-full top-1/2 z-50 ml-2 -translate-y-1/2 whitespace-nowrap rounded-md bg-slate-900 px-2 py-1 text-xs text-white opacity-0 shadow-md transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+                      {item.label}
+                    </span>
+                  )}
                 </Link>
               );
             })}
@@ -90,7 +97,20 @@ export function DashboardShell({
           <header className="border-b border-slate-200 bg-white px-6 py-4">
             <div className="flex items-center justify-between gap-4">
               <div className="flex min-w-0 items-center gap-3">
-                <MerilBrandLogo size="sm" plain className="lg:hidden" />
+                <button
+                  type="button"
+                  aria-label={sidebarOpen ? "Close sidebar" : "Open sidebar"}
+                  aria-expanded={sidebarOpen}
+                  aria-controls="dashboard-sidebar"
+                  onClick={() => setSidebarOpen((open) => !open)}
+                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-slate-600 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-indigo-600"
+                >
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <rect x="3" y="4" width="18" height="16" rx="2" />
+                    <path d="M9 4v16" />
+                    <path d={sidebarOpen ? "M16 9l-3 3 3 3" : "M14 9l3 3-3 3"} />
+                  </svg>
+                </button>
                 <div className="min-w-0">
                   <h1 className="text-2xl font-bold tracking-tight text-slate-900">
                     {title}
