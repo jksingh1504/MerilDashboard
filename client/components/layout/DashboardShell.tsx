@@ -51,16 +51,16 @@ export function DashboardShell({
   const navigationItems = isAdmin ? [...navItems, ...adminNavItems] : navItems;
 
   return (
-    <div className="min-h-screen bg-slate-100 text-slate-900">
+    <div className="min-h-screen bg-slate-100 pt-[84px] text-slate-900">
       <UserProfileLoader />
       <MasterDataLoader />
 
-      <header className="relative z-20 h-[104px] w-full border-b border-slate-200 bg-white px-6">
+      <header className="fixed inset-x-0 top-0 z-50 h-[84px] w-full border-b border-slate-200 bg-white px-6">
         <div className="mx-auto flex h-full max-w-350 items-center justify-between gap-4">
           <div className="flex min-w-0 items-center gap-4">
-            <div className="flex h-20 shrink-0 flex-col items-center justify-center text-center">
+            <div className="flex h-16 shrink-0 flex-col items-center justify-center text-center">
               <MerilBrandLogo size="lg" priority plain />
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="text-xs text-slate-500">
                 Chhattisgarh Dashboard
               </p>
             </div>
@@ -93,10 +93,10 @@ export function DashboardShell({
         </div>
       </header>
 
-      <div className="mx-auto flex min-h-[calc(100vh-104px)] max-w-350">
+      <div className="mx-auto flex min-h-[calc(100vh-84px)] max-w-350">
         <aside
           id="dashboard-sidebar"
-          className={`sticky top-[104px] z-10 h-[calc(100vh-104px)] shrink-0 border-r border-slate-200 bg-white py-6 transition-[width] duration-200 ${sidebarOpen ? "w-64 px-6" : "w-16 px-2"}`}
+          className={`sticky top-[84px] z-10 h-[calc(100vh-84px)] shrink-0 border-r border-slate-200 bg-white py-6 transition-[width] duration-200 ${sidebarOpen ? "w-64 px-6" : "w-16 px-2"}`}
         >
           <nav className="space-y-1">
             {navigationItems.map((item) => {
