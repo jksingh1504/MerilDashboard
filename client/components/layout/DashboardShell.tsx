@@ -40,7 +40,7 @@ type DashboardShellProps = {
 
 export function DashboardShell({
   children,
-  title = "Surgery Dashboard",
+  title = "Dashboard",
   subtitle = "Financial year overview with monthly sales and records",
   showFinancialYearSelect = true,
 }: DashboardShellProps) {
