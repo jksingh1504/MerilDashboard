@@ -172,7 +172,7 @@ export function TopDoctorsBarChart({
                     name="THR"
                     fill="#a855f7"
                     radius={[0, 8, 8, 0]}
-                    maxBarSize={11.4}
+                    barSize={8}
                   >
                     <LabelList
                       dataKey="thr"
@@ -186,7 +186,7 @@ export function TopDoctorsBarChart({
                     name="TKR"
                     fill="#f87171"
                     radius={[0, 8, 8, 0]}
-                    maxBarSize={8}
+                    barSize={8}
                   >
                     <LabelList
                       dataKey="tkr"
