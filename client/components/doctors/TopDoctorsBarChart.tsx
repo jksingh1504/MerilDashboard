@@ -122,8 +122,8 @@ export function TopDoctorsBarChart({
               layout="vertical"
               data={chartData}
               margin={{ top: 8, right: 40, left: 8, bottom: 8 }}
-              barGap={8}
-              barCategoryGap={4}
+              barGap={4}
+              barCategoryGap={8}
             >
               <CartesianGrid
                 strokeDasharray="3 3"
