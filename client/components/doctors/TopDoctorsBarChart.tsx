@@ -92,7 +92,7 @@ export function TopDoctorsBarChart({
           </div>
         </div>
 
-        <div className="inline-flex self-start rounded-2xl border border-slate-200 bg-slate-50 p-1.5">
+        <div className="inline-flex self-start rounded-xl border border-slate-200 bg-slate-50 p-1">
           <ToggleButton
             active={chartView === "total"}
             onClick={() => setChartView("total")}
@@ -167,7 +167,7 @@ export function TopDoctorsBarChart({
                     name="THR"
                     fill="#a855f7"
                     radius={[0, 8, 8, 0]}
-                    maxBarSize={18}
+                    maxBarSize={5.4}
                   >
                     <LabelList
                       dataKey="thr"
@@ -181,7 +181,7 @@ export function TopDoctorsBarChart({
                     name="TKR"
                     fill="#f87171"
                     radius={[0, 8, 8, 0]}
-                    maxBarSize={18}
+                    maxBarSize={5.4}
                   >
                     <LabelList
                       dataKey="tkr"
@@ -196,7 +196,7 @@ export function TopDoctorsBarChart({
                   dataKey="totalSurgeries"
                   name="Total Surgeries"
                   radius={[0, 8, 8, 0]}
-                  maxBarSize={28}
+                  maxBarSize={8.4}
                 >
                   {chartData.map((entry, index) => (
                     <Cell
@@ -232,7 +232,7 @@ function ToggleButton({ active, label, onClick }: ToggleButtonProps) {
       type="button"
       onClick={onClick}
       className={cn(
-        "min-w-[120px] rounded-xl px-5 py-2.5 text-sm font-semibold transition",
+        "min-w-[88px] rounded-lg px-3 py-1.5 text-xs font-semibold transition",
         active
           ? "bg-indigo-600 text-white shadow-sm"
           : "text-slate-600 hover:bg-white hover:text-indigo-700",
