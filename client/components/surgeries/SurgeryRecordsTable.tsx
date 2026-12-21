@@ -271,6 +271,15 @@ export function SurgeryRecordsTable({
         header: "Case",
         cell: ({ getValue }) => <SurgeryTypeBadge value={getValue()} />,
       }),
+      columnHelper.accessor("distributor", {
+        header: "Dealer",
+        cell: ({ getValue }) => (
+          <TruncatedCell
+            value={formatDisplayValue(getValue())}
+            className="text-slate-600"
+          />
+        ),
+      }),
       columnHelper.accessor("area", {
         header: "Area",
         cell: ({ getValue }) => (
@@ -300,15 +309,6 @@ export function SurgeryRecordsTable({
         cell: ({ getValue }) => (
           <TruncatedCell
             value={formatProductsSummary(getValue())}
-            className="text-slate-600"
-          />
-        ),
-      }),
-      columnHelper.accessor("distributor", {
-        header: "Dealer",
-        cell: ({ getValue }) => (
-          <TruncatedCell
-            value={formatDisplayValue(getValue())}
             className="text-slate-600"
           />
         ),
