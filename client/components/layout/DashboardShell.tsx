@@ -54,10 +54,49 @@ export function DashboardShell({
     <div className="min-h-screen bg-slate-100 text-slate-900">
       <UserProfileLoader />
       <MasterDataLoader />
-      <div className="mx-auto flex min-h-screen max-w-350">
+
+      <header className="relative z-20 h-[104px] w-full border-b border-slate-200 bg-white px-6">
+        <div className="mx-auto flex h-full max-w-350 items-center justify-between gap-4">
+          <div className="flex min-w-0 items-center gap-4">
+            <div className="flex h-20 shrink-0 flex-col items-center justify-center text-center">
+              <MerilBrandLogo size="lg" priority plain />
+              <p className="mt-1 text-xs text-slate-500">
+                Chhattisgarh Dashboard
+              </p>
+            </div>
+            <div className="h-12 shrink-0 border-l border-slate-200" />
+            <button
+              type="button"
+              aria-label={sidebarOpen ? "Close sidebar" : "Open sidebar"}
+              aria-expanded={sidebarOpen}
+              aria-controls="dashboard-sidebar"
+              onClick={() => setSidebarOpen((open) => !open)}
+              className="inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-lg text-slate-600 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-indigo-600"
+            >
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="16" rx="2" />
+                <path d="M9 4v16" />
+                <path d={sidebarOpen ? "M16 9l-3 3 3 3" : "M14 9l3 3-3 3"} />
+              </svg>
+            </button>
+            <div className="min-w-0">
+              <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+                {title}
+              </h1>
+              <p className="text-sm text-slate-500">{subtitle}</p>
+            </div>
+          </div>
+          <div className="flex shrink-0 items-center gap-3">
+            {showFinancialYearSelect ? <FinancialYearSelect /> : null}
+            <UserProfileMenu />
+          </div>
+        </div>
+      </header>
+
+      <div className="mx-auto flex min-h-[calc(100vh-104px)] max-w-350">
         <aside
           id="dashboard-sidebar"
-          className={`sticky top-0 z-10 h-screen shrink-0 border-r border-slate-200 bg-white py-6 transition-[width] duration-200 ${sidebarOpen ? "w-64 px-6" : "w-16 px-2"}`}
+          className={`sticky top-[104px] z-10 h-[calc(100vh-104px)] shrink-0 border-r border-slate-200 bg-white py-6 transition-[width] duration-200 ${sidebarOpen ? "w-64 px-6" : "w-16 px-2"}`}
         >
           <nav className="space-y-1">
             {navigationItems.map((item) => {
@@ -87,41 +126,6 @@ export function DashboardShell({
         </aside>
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="border-b border-slate-200 bg-white px-6 py-4">
-            <div className="flex items-center justify-between gap-4">
-              <div className="flex min-w-0 items-center gap-3">
-                <button
-                  type="button"
-                  aria-label={sidebarOpen ? "Close sidebar" : "Open sidebar"}
-                  aria-expanded={sidebarOpen}
-                  aria-controls="dashboard-sidebar"
-                  onClick={() => setSidebarOpen((open) => !open)}
-                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-slate-600 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-indigo-600"
-                >
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <rect x="3" y="4" width="18" height="16" rx="2" />
-                    <path d="M9 4v16" />
-                    <path d={sidebarOpen ? "M16 9l-3 3 3 3" : "M14 9l3 3-3 3"} />
-                  </svg>
-                </button>
-                <div className="flex shrink-0 items-center gap-2 border-r border-slate-200 pr-3">
-                  <MerilBrandLogo size="sm" priority plain />
-                  <span className="text-xs font-medium text-slate-500">Chhattisgarh Dashboard</span>
-                </div>
-                <div className="min-w-0">
-                  <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-                    {title}
-                  </h1>
-                  <p className="text-sm text-slate-500">{subtitle}</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-3">
-                {showFinancialYearSelect ? <FinancialYearSelect /> : null}
-                <UserProfileMenu />
-              </div>
-            </div>
-          </header>
-
           <main className="flex-1 p-6">{children}</main>
         </div>
       </div>

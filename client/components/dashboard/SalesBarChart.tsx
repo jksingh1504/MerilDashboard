@@ -62,7 +62,7 @@ export function SalesBarChart({
 
   return (
     <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-      <div className="mb-6 flex flex-col gap-4">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-100 text-indigo-600">
             <AppIcon name="chartMonthly" width={22} height={22} />
@@ -201,7 +201,7 @@ function ToggleButton({ active, label, onClick }: ToggleButtonProps) {
       type="button"
       onClick={onClick}
       className={cn(
-        "min-w-[88px] rounded-lg px-3 py-1.5 text-xs font-semibold transition",
+        "min-w-[88px] cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition",
         active
           ? "bg-indigo-600 text-white shadow-sm"
           : "text-slate-600 hover:bg-white hover:text-indigo-700",
