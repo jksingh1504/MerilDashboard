@@ -75,7 +75,7 @@ export function TopDoctorsBarChart({
 
   return (
     <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-      <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+      <div className="mb-6 flex flex-col gap-4">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-100 text-amber-600">
             <AppIcon name="navDoctors" width={22} height={22} />
@@ -92,7 +92,7 @@ export function TopDoctorsBarChart({
           </div>
         </div>
 
-        <div className="inline-flex rounded-2xl border border-slate-200 bg-slate-50 p-1.5">
+        <div className="inline-flex self-start rounded-2xl border border-slate-200 bg-slate-50 p-1.5">
           <ToggleButton
             active={chartView === "total"}
             onClick={() => setChartView("total")}

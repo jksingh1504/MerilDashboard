@@ -91,17 +91,19 @@ export function DashboardContent() {
         />
       </section>
 
-      <SalesBarChart
-        data={chartData}
-        financialYear={stats.financialYear}
-        periodLabel={periodLabel}
-      />
+      <section className="grid gap-6 xl:grid-cols-2">
+        <SalesBarChart
+          data={chartData}
+          financialYear={stats.financialYear}
+          periodLabel={periodLabel}
+        />
 
-      <TopDoctorsBarChart
-        doctors={stats.doctorStats}
-        financialYear={stats.financialYear}
-        periodLabel={periodLabel}
-      />
+        <TopDoctorsBarChart
+          doctors={stats.doctorStats}
+          financialYear={stats.financialYear}
+          periodLabel={periodLabel}
+        />
+      </section>
     </div>
   );
 }
