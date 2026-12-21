@@ -39,13 +39,11 @@ const barLabelStyle = {
 type SalesBarChartProps = {
   data: ChartPoint[];
   financialYear: string;
-  periodLabel: string;
 };
 
 export function SalesBarChart({
   data,
   financialYear,
-  periodLabel,
 }: SalesBarChartProps) {
   const [chartView, setChartView] = useState<ChartView>("total");
 
@@ -62,24 +60,24 @@ export function SalesBarChart({
 
   return (
     <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
+      <div className="mb-6 flex flex-nowrap items-center justify-between gap-2">
+        <div className="flex min-w-0 flex-1 items-center gap-2">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-100 text-indigo-600">
             <AppIcon name="chartMonthly" width={22} height={22} />
           </div>
-          <div>
-            <h2 className="text-lg font-semibold text-slate-900">
+          <div className="min-w-0">
+            <h2 className="truncate text-lg font-semibold text-slate-900">
               Monthly Surgery Sales
             </h2>
             <p className="text-sm text-slate-500">
               {chartView === "split"
-                ? `THR and TKR counts by month (${financialYear}) · ${periodLabel}`
-                : `Total sales by month (${financialYear}) · ${periodLabel}`}
+                ? `THR and TKR counts by month (${financialYear})`
+                : `Total sales by month (${financialYear})`}
             </p>
           </div>
         </div>
 
-        <div className="inline-flex self-start rounded-xl border border-slate-200 bg-slate-50 p-1">
+        <div className="inline-flex shrink-0 rounded-xl border border-slate-200 bg-slate-50 p-1">
           <ToggleButton
             active={chartView === "total"}
             onClick={() => setChartView("total")}
@@ -201,7 +199,7 @@ function ToggleButton({ active, label, onClick }: ToggleButtonProps) {
       type="button"
       onClick={onClick}
       className={cn(
-        "min-w-[88px] cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition",
+        "min-w-0 cursor-pointer whitespace-nowrap rounded-lg px-2 py-1.5 text-xs font-semibold transition",
         active
           ? "bg-indigo-600 text-white shadow-sm"
           : "text-slate-600 hover:bg-white hover:text-indigo-700",

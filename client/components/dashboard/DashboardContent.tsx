@@ -95,13 +95,11 @@ export function DashboardContent() {
         <SalesBarChart
           data={chartData}
           financialYear={stats.financialYear}
-          periodLabel={periodLabel}
         />
 
         <TopDoctorsBarChart
           doctors={stats.doctorStats}
           financialYear={stats.financialYear}
-          periodLabel={periodLabel}
         />
       </section>
     </div>
