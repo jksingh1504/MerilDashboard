@@ -59,13 +59,6 @@ export function DashboardShell({
           id="dashboard-sidebar"
           className={`sticky top-0 z-10 h-screen shrink-0 border-r border-slate-200 bg-white py-6 transition-[width] duration-200 ${sidebarOpen ? "w-64 px-6" : "w-16 px-2"}`}
         >
-          <div className={`mb-8 -mt-4 flex h-20 flex-col items-center justify-center text-center ${sidebarOpen ? "" : "hidden"}`}>
-            <MerilBrandLogo size="lg" priority plain />
-            <p className="mt-1 text-xs text-slate-500">
-              Chhattisgarh Dashboard
-            </p>
-          </div>
-
           <nav className="space-y-1">
             {navigationItems.map((item) => {
               const isActive =
@@ -111,6 +104,10 @@ export function DashboardShell({
                     <path d={sidebarOpen ? "M16 9l-3 3 3 3" : "M14 9l3 3-3 3"} />
                   </svg>
                 </button>
+                <div className="flex shrink-0 items-center gap-2 border-r border-slate-200 pr-3">
+                  <MerilBrandLogo size="sm" priority plain />
+                  <span className="text-xs font-medium text-slate-500">Chhattisgarh Dashboard</span>
+                </div>
                 <div className="min-w-0">
                   <h1 className="text-2xl font-bold tracking-tight text-slate-900">
                     {title}

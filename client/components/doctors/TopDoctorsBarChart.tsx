@@ -106,7 +106,7 @@ export function TopDoctorsBarChart({
         </div>
       </div>
 
-      <div className="h-[520px] w-full">
+      <div className="h-[320px] w-full">
         {chartData.length === 0 ? (
           <div className="flex h-full items-center justify-center text-sm text-slate-500">
             No doctor data available for this financial year.
