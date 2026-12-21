@@ -79,7 +79,7 @@ export function SalesBarChart({
           </div>
         </div>
 
-        <div className="inline-flex self-start rounded-2xl border border-slate-200 bg-slate-50 p-1.5">
+        <div className="inline-flex self-start rounded-xl border border-slate-200 bg-slate-50 p-1">
           <ToggleButton
             active={chartView === "total"}
             onClick={() => setChartView("total")}
@@ -201,7 +201,7 @@ function ToggleButton({ active, label, onClick }: ToggleButtonProps) {
       type="button"
       onClick={onClick}
       className={cn(
-        "min-w-[120px] rounded-xl px-5 py-2.5 text-sm font-semibold transition",
+        "min-w-[88px] rounded-lg px-3 py-1.5 text-xs font-semibold transition",
         active
           ? "bg-indigo-600 text-white shadow-sm"
           : "text-slate-600 hover:bg-white hover:text-indigo-700",
