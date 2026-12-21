@@ -363,7 +363,7 @@ export function SurgeriesContent() {
                         className="px-1 text-xs text-slate-400"
                         aria-hidden
                       >
-                        …
+                        ............
                       </span>
                     );
                   }
