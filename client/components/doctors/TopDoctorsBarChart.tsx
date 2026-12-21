@@ -123,7 +123,7 @@ export function TopDoctorsBarChart({
               data={chartData}
               margin={{ top: 8, right: 40, left: 8, bottom: 8 }}
               barGap={4}
-              barCategoryGap={8}
+              barCategoryGap="18%"
             >
               <CartesianGrid
                 strokeDasharray="3 3"
@@ -172,7 +172,7 @@ export function TopDoctorsBarChart({
                     name="THR"
                     fill="#a855f7"
                     radius={[0, 8, 8, 0]}
-                    barSize={8}
+                    maxBarSize={11.4}
                   >
                     <LabelList
                       dataKey="thr"
@@ -186,7 +186,7 @@ export function TopDoctorsBarChart({
                     name="TKR"
                     fill="#f87171"
                     radius={[0, 8, 8, 0]}
-                    barSize={8}
+                    maxBarSize={11.4}
                   >
                     <LabelList
                       dataKey="tkr"
