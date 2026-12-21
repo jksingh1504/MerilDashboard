@@ -367,8 +367,11 @@ export function SurgeryRecordsTable({
   }
 
   const viewColumnWidth = hasCopyButton ? 80 : 44;
+  const productsColumnWidth = DATA_COLUMN_WIDTH * 2;
   const tableWidth =
-    viewColumnWidth + (columns.length - 1) * DATA_COLUMN_WIDTH;
+    viewColumnWidth +
+    (columns.length - 1) * DATA_COLUMN_WIDTH +
+    (productsColumnWidth - DATA_COLUMN_WIDTH);
 
   return (
     <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
@@ -390,7 +393,9 @@ export function SurgeryRecordsTable({
                           ? hasCopyButton
                             ? "w-[80px] px-2 py-3 text-center"
                             : "w-[44px] px-2 py-3 text-center"
-                          : "w-[170px] whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500"
+                          : header.column.id === "products"
+                            ? "w-[340px] whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500"
+                            : "w-[170px] whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500"
                       }
                     >
                       {header.isPlaceholder
@@ -415,7 +420,9 @@ export function SurgeryRecordsTable({
                           ? hasCopyButton
                             ? "w-[80px] px-2 py-3 text-center"
                             : "w-[44px] px-2 py-3 text-center"
-                          : "w-[170px] whitespace-nowrap px-4 py-3 text-slate-700"
+                          : cell.column.id === "products"
+                            ? "w-[340px] whitespace-nowrap px-4 py-3 text-slate-700"
+                            : "w-[170px] whitespace-nowrap px-4 py-3 text-slate-700"
                       }
                     >
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
