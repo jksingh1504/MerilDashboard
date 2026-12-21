@@ -209,7 +209,7 @@ export function SurgeriesContent() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <Toast
         message={successMessage}
         variant="success"
