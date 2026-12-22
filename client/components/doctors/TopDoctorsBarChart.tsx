@@ -93,8 +93,12 @@ export function TopDoctorsBarChart({
         <div className="relative inline-grid shrink-0 grid-cols-2 rounded-full border border-amber-200 bg-amber-50/80 p-1">
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded-full bg-amber-300 shadow-sm transition-transform duration-300 ease-in-out motion-reduce:transition-none"
-            style={{ transform: chartView === "split" ? "translateX(100%)" : "translateX(0)" }}
+            className="pointer-events-none absolute inset-y-1 left-1 rounded-full bg-amber-300 shadow-sm"
+            style={{
+              width: "calc((100% - 8px) / 2)",
+              transform: chartView === "split" ? "translateX(100%)" : "translateX(0)",
+              transition: "transform 300ms ease-in-out",
+            }}
           />
           <ToggleButton
             active={chartView === "total"}
